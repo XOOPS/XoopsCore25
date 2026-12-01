@@ -70,27 +70,9 @@ if (false !== $user) {
     }
     $xoopsPreload = XoopsPreload::getInstance();
     $xoopsPreload->triggerEvent('core.behavior.user.login', $user);
-    // Set cookie for rememberme
-    if (!empty($GLOBALS['xoopsConfig']['usercookie'])) {
-        if (!empty($rememberme)) {
-            $claims = array(
-                'uid' => $_SESSION['xoopsUserId'],
-            );
-            $rememberTime = 60*60*24*30;
-            $token = \Xmf\Jwt\TokenFactory::build('rememberme', $claims, $rememberTime);
-            xoops_setcookie(
-                $GLOBALS['xoopsConfig']['usercookie'],
-                $token,
-                time() + $rememberTime,
-                '/',
-                XOOPS_COOKIE_DOMAIN, XOOPS_PROT === 'https://',
-                true
-            );
-        } else {
-            xoops_setcookie($GLOBALS['xoopsConfig']['usercookie'], null, time() - 3600, '/', XOOPS_COOKIE_DOMAIN, 0, true);
-            xoops_setcookie($GLOBALS['xoopsConfig']['usercookie'], null, time() - 3600);
-        }
-    }
+    // Set or remove the "remember me" cookie
+    xoops_load('XoopsUserUtility');
+    XoopsUserUtility::rememberLogin($user, !empty($rememberme));
 
     if (!empty($redirect) && !strpos($redirect, 'register')) {
         $xoops_redirect = rawurldecode($redirect);

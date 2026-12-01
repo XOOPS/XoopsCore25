@@ -1,6 +1,23 @@
 XOOPS 2.5.x Changelog (Language changes: see: /docs/lang_diff.txt)
 
 ===================================
+2.5.11.4 NOT RELEASED
+===================================
+
+* security: tighten "remember me" sign-in (class/userutility.php, include/checklogin.php, include/common.php, user.php, modules/profile/user.php)
+  - the cookie is bound to the account's current password: a password change through any path ends every cookie issued before it, and cookies of deactivated accounts are refused
+  - the account is checked before the session is created, the session id must change, and the remembered session starts empty, as a password sign-in does
+  - the cookie is no longer renewed on each visit; it expires 30 days after the password sign-in that issued it
+  - a damaged signing key file (xoops_data/data/*-key-rememberme.php) is replaced once, also when OPcache already holds the damaged copy; a key that cannot be read leaves the cookie in place and is reported without a file path
+  - a malformed cookie is refused without an error page, and the cookie is no longer cleared on every anonymous request
+  - an established session of an account deactivated after sign-in ends on its next request
+  - both sign-out pages clear the cookie through one helper, which also works when "remember me" is disabled
+  - existing "remember me" cookies are refused once; users sign in again
+  - when a sign-in upgrades the stored password hash (for example after a PHP upgrade raised the default cost), the account's cookies on other devices end once
+  - known limits: sign-out clears only this browser's cookie, so a copy made earlier stays valid until it expires or the password changes; reactivating an account with an unchanged password revives its unexpired cookies; on LDAP/AD sites a change made only in the directory takes effect when the local account changes; sites that disable session id regeneration cannot use "remember me"
+* tests: PHPUnit 9.6 tests for the "remember me" checks under tests/ (development only, left out of release archives)
+
+===================================
 2.5.11.3                 2026/11/18
 ===================================
 
