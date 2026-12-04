@@ -116,6 +116,9 @@ if ($loadVisitor) {
     while (ob_get_level() > 0 && ob_end_clean()) {
         // discard
     }
+    // Until the visitor may see the image, nothing keeps the response (not
+    // whatever session.cache_limiter sent, which may be "public").
+    header('Cache-Control: private, no-store');
 }
 $cacheControl = 'max-age=31536000';
 
@@ -720,8 +723,7 @@ if (!isset($_GET['nocache']) && !isset($_GET['nobrowsercache'])) {
     // "Kill" the browser cache
     header('Expires: Mon, 26 Jul 1997 05:00:00 GMT'); // past date
     header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT'); // always modified
-    header('Cache-Control: no-store, no-cache, must-revalidate'); // HTTP/1.1
-    header('Cache-Control: post-check=0, pre-check=0', false);
+    header('Cache-Control: private, no-store'); // HTTP/1.1
     header('Pragma: no-cache'); // HTTP/1.0
 }
 header("Content-type: {$imageMimetype}");
