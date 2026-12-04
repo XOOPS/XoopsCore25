@@ -24,6 +24,11 @@ XOOPS 2.5.x Changelog (Language changes: see: /docs/lang_diff.txt)
   - the upload, category edit and category delete forms of the TinyMCE 5 plugin work again: the category and image numbers they post are read, not only those in the address
   - deleting an image category no longer stops with a fatal error on PHP 8: its messages use the names of System, Images, and a failure is reported instead of failing itself
   - the same checks the TinyMCE 5 and 7 plugins of XOOPS 2.7 received in 2.7.3 and 2.7.4
+* security: image.php?id= sends an image of the image manager only to a visitor whose groups may read its category, or manage images; anyone else gets the blank image (image.php)
+  - before, it sent any displayed image to anyone who knew its number, whatever the category's read rights
+  - to know the visitor, such a request now loads the session; the image is sent without debug output and with Cache-Control: private, so only the visitor's browser keeps a copy: for a year when Anonymous may read the category, otherwise checked again on each use; as before, these requests are not counted by Protector's flood and crawler checks
+  - a request by file (image.php?url= or ?src=) is unchanged, and images of a category stored as files stay reachable at their address in uploads/
+  - upgrade note: a new category is readable by Webmasters only unless other groups are chosen, so check in System, Images every category stored in the database whose images appear on public pages, and let Anonymous (and the other groups that should see them) read it; a group that may only upload to a category no longer sees its images; on a closed site a visitor who may not enter gets the closed-site page instead of the image
 * tests: PHPUnit 9.6 tests for the "remember me" checks and the image manager plugins under tests/ (development only, left out of release archives)
 
 ===================================
