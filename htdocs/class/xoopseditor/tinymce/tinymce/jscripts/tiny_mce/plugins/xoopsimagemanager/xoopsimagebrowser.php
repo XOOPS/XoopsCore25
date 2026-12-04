@@ -26,12 +26,24 @@ defined('XOOPS_ROOT_PATH') || exit('XOOPS root path not defined');
 /**
  * This code was moved to the top to avoid overriding variables that do not come from post
  */
-$op = 'list'; // default
-if (isset($_POST)) {
-    foreach ($_POST as $k => $v) {
-        ${$k} = $v;
-    }
-}
+// Read only the fields this page's forms send; copying every posted name
+// into a variable would let a request overwrite globals such as $xoopsConfig.
+$op               = $_POST['op'] ?? 'list';
+$target           = $_POST['target'] ?? null;
+$image_id         = $_POST['image_id'] ?? null;
+$image_display    = $_POST['image_display'] ?? null;
+$image_weight     = $_POST['image_weight'] ?? null;
+$image_nicename   = $_POST['image_nicename'] ?? null;
+$imgcat_id        = $_POST['imgcat_id'] ?? null;
+$imgcat_name      = $_POST['imgcat_name'] ?? null;
+$imgcat_maxsize   = $_POST['imgcat_maxsize'] ?? null;
+$imgcat_maxwidth  = $_POST['imgcat_maxwidth'] ?? null;
+$imgcat_maxheight = $_POST['imgcat_maxheight'] ?? null;
+$imgcat_display   = $_POST['imgcat_display'] ?? null;
+$imgcat_weight    = $_POST['imgcat_weight'] ?? null;
+$imgcat_storetype = $_POST['imgcat_storetype'] ?? null;
+$readgroup        = $_POST['readgroup'] ?? null;
+$writegroup       = $_POST['writegroup'] ?? null;
 
 // get current filename
 $current_file = basename(__FILE__);
@@ -88,7 +100,9 @@ if (isset($_GET['imgcat_id'])) {
     $imgcat_id = Request::getInt('imgcat_id', 0, 'GET');
 }
 
-if (isset($imgcat_id)) {
+// The save form posts one category per image (imgcat_id[]): an array stays
+// an array, so each image keeps the category chosen for it.
+if (isset($imgcat_id) && !($op === 'save' && is_array($imgcat_id))) {
     $imgcat_id = (int)$imgcat_id;
 }
 $target = htmlspecialchars($target, ENT_QUOTES | ENT_HTML5);
@@ -110,11 +124,27 @@ if ($isadmin || ($catreadcount > 0) || ($catwritecount > 0)) {
                     $error[] = sprintf(_FAILGETIMG, $image_id[$i]);
                     continue;
                 }
+                // The token proves the request came from this form, not that the
+                // caller may change the image or move it into the chosen category.
+                // Both categories must exist (a check on category 0 matches any
+                // category) and store images the same way, or the image's bytes
+                // would be looked for where they are not.
+                $current     = (int)$image->getVar('imgcat_id');
+                $destination = is_array($imgcat_id) && isset($imgcat_id[$i]) ? (int)$imgcat_id[$i] : $current;
+                $fromCat     = $current > 0 ? $imgcat_handler->get($current) : null;
+                $toCat       = $destination > 0 ? $imgcat_handler->get($destination) : null;
+                if (!is_object($fromCat) || !is_object($toCat)
+                    || $fromCat->getVar('imgcat_storetype') !== $toCat->getVar('imgcat_storetype')
+                    || (!$isadmin && (!$gperm_handler->checkRight('imgcat_write', $current, $groups)
+                        || !$gperm_handler->checkRight('imgcat_write', $destination, $groups)))) {
+                    $error[] = sprintf(_FAILSAVEIMG, $image_id[$i]);
+                    continue;
+                }
                 $image_display[$i] = empty($image_display[$i]) ? 0 : 1;
                 $image->setVar('image_display', $image_display[$i]);
                 $image->setVar('image_weight', $image_weight[$i]);
                 $image->setVar('image_nicename', $image_nicename[$i]);
-                $image->setVar('imgcat_id', $imgcat_id[$i]);
+                $image->setVar('imgcat_id', $destination);
                 if (!$image_handler->insert($image)) {
                     $error[] = sprintf(_FAILSAVEIMG, $image_id[$i]);
                 }
@@ -135,6 +165,9 @@ if ($isadmin || ($catreadcount > 0) || ($catwritecount > 0)) {
         $imgcat = $imgcat_handler->get((int)$imgcat_id);
         if (!is_object($imgcat)) {
             redirect_header($current_file . '?target=' . $target, 3);
+        }
+        if (!$isadmin && !$gperm_handler->checkRight('imgcat_write', (int)$imgcat->getVar('imgcat_id'), $groups)) {
+            redirect_header($current_file . '?target=' . $target, 3, _NOPERM);
         }
         include_once XOOPS_ROOT_PATH . '/class/uploader.php';
 
@@ -188,6 +221,9 @@ if ($isadmin || ($catreadcount > 0) || ($catwritecount > 0)) {
 
     // Add new category - start
     if (!empty($_POST['op']) && $op === 'addcat') {
+        if (!$isadmin) {
+            redirect_header($current_file . '?target=' . $target, 3, _NOPERM);
+        }
         if (!$GLOBALS['xoopsSecurity']->check()) {
             redirect_header($current_file . '?target=' . $target, 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
         }
@@ -243,6 +279,9 @@ if ($isadmin || ($catreadcount > 0) || ($catwritecount > 0)) {
 
     // Update categorie - start
     if (!empty($_POST['op']) && $op === 'updatecat') {
+        if (!$isadmin) {
+            redirect_header($current_file . '?target=' . $target, 3, _NOPERM);
+        }
         if (!$GLOBALS['xoopsSecurity']->check() || $imgcat_id <= 0) {
             redirect_header($current_file . '?target=' . $target, 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
         }
@@ -306,6 +345,9 @@ if ($isadmin || ($catreadcount > 0) || ($catwritecount > 0)) {
 
     // Confirm delete categorie - start
     if (!empty($_GET['op']) && $op === 'delcat') {
+        if (!$isadmin) {
+            redirect_header($current_file . '?target=' . $target, 3, _NOPERM);
+        }
         xoops_header();
         echo "<link href='css/xoopsimagebrowser.css' rel='stylesheet' type='text/css' />";
         xoops_confirm(array('op' => 'delcatok', 'imgcat_id' => $imgcat_id, 'target' => $target), 'xoopsimagebrowser.php', _AM_SYSTEM_IMAGES_RUDELIMGCAT);
@@ -316,6 +358,9 @@ if ($isadmin || ($catreadcount > 0) || ($catwritecount > 0)) {
 
     // Delete categorie - start
     if (!empty($_POST['op']) && $op === 'delcatok') {
+        if (!$isadmin) {
+            redirect_header($current_file . '?target=' . $target, 3, _NOPERM);
+        }
         if (!$GLOBALS['xoopsSecurity']->check()) {
             redirect_header($current_file . '?target=' . $target, 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
         }
@@ -337,7 +382,7 @@ if ($isadmin || ($catreadcount > 0) || ($catwritecount > 0)) {
         $errors        = array();
         foreach (array_keys($images) as $i) {
             if (!$image_handler->delete($images[$i])) {
-                $errors[] = sprintf(_MD_FAILDEL, $i);
+                $errors[] = sprintf(_AM_SYSTEM_IMAGES_FAILDEL, $i);
             } else {
                 if (file_exists(XOOPS_UPLOAD_PATH . '/' . $images[$i]->getVar('image_name')) && !unlink(XOOPS_UPLOAD_PATH . '/' . $images[$i]->getVar('image_name'))) {
                     $errors[] = sprintf(_AM_SYSTEM_IMAGES_FAILUNLINK, $i);
@@ -348,7 +393,7 @@ if ($isadmin || ($catreadcount > 0) || ($catwritecount > 0)) {
             $errors[] = sprintf(_AM_SYSTEM_IMAGES_FAILDEL, $imagecategory->getVar('imgcat_name'));
         }
         if (count($errors) > 0) {
-            redirect_header($current_file . '?target=' . $target, 3, xoops_error(implode('<br>', $error)));
+            redirect_header($current_file . '?target=' . $target, 3, xoops_error(implode('<br>', $errors)));
         }
         redirect_header($current_file . '?target=' . $target, 3, _AM_SYSTEM_DBUPDATED);
     }
@@ -379,8 +424,14 @@ if ($isadmin || ($catreadcount > 0) || ($catwritecount > 0)) {
         if (!is_object($image)) {
             redirect_header($current_file . '?target=' . $target, 3);
         }
+        // Authorize against the category the image belongs to, not the one
+        // the request names. A right on category 0 would match any category.
+        $imageCategory = (int)$image->getVar('imgcat_id');
+        if (!$isadmin && ($imageCategory <= 0 || !$gperm_handler->checkRight('imgcat_write', $imageCategory, $groups))) {
+            redirect_header($current_file . '?target=' . $target, 3, _NOPERM);
+        }
         if (!$image_handler->delete($image)) {
-            redirect_header($current_file . '?target=' . $target, 3, xoops_error(sprintf(_MD_FAILDEL, $image->getVar('image_id'))));
+            redirect_header($current_file . '?target=' . $target, 3, xoops_error(sprintf(_AM_SYSTEM_IMAGES_FAILDEL, $image->getVar('image_id'))));
         }
         @unlink(XOOPS_UPLOAD_PATH . '/' . $image->getVar('image_name'));
         redirect_header($current_file . '?target=' . $target, 3, _AM_SYSTEM_DBUPDATED);
@@ -465,6 +516,9 @@ if ($op === 'listimg') {
     if ($imgcat_id <= 0) {
         redirect_header($current_file . '?target=' . $target, 1);
     }
+    if (!$isadmin && !$gperm_handler->checkRight('imgcat_read', $imgcat_id, $groups)) {
+        redirect_header($current_file . '?target=' . $target, 1, _NOPERM);
+    }
     $imgcat_handler = xoops_getHandler('imagecategory');
     $imagecategory  = $imgcat_handler->get($imgcat_id);
     if (!is_object($imagecategory)) {
@@ -490,12 +544,12 @@ if ($op === 'listimg') {
         // check if image stored in db/as file - start
         if ($imagecategory->getVar('imgcat_storetype') === 'db') {
             $image_src = '' . XOOPS_URL . '/image.php?id=' . $i . '';
-            if (ini_get('allow_url_fopen') == true){
-                $image_info = true;
-                $image_size = getimagesize($image_src);
-            } else {
-                $image_info = false;
-            }
+            // From the stored data, one image at a time: a request to image.php
+            // from the server would be anonymous, and get the blank image of a
+            // category Anonymous may not read.
+            $withBody   = $image_handler->get($i, true);
+            $image_size = is_object($withBody) ? getimagesizefromstring((string)$withBody->getVar('image_body', 'n')) : false;
+            $image_info = false !== $image_size;
         } else {
             $image_src = '' . XOOPS_UPLOAD_URL . '/' . $images[$i]->getVar('image_name') . '';
             $image_size = getimagesize(XOOPS_ROOT_PATH . '/uploads/' . $images[$i]->getVar('image_name'));
@@ -527,7 +581,10 @@ if ($op === 'listimg') {
             echo '<td class="head">' . _IMAGECAT . '</td>';
             echo '<td class="even">';
             echo '<select name="imgcat_id[]" size="1">';
-            $list = $imgcat_handler->getList($groups, null, null, $imagecategory->getVar('imgcat_storetype'));
+            // Categories the user may save into, and always the current one: a
+            // category missing from the list would move the image on save.
+            $list = $imgcat_handler->getList($isadmin ? array() : $groups, $isadmin ? null : 'imgcat_write', null, $imagecategory->getVar('imgcat_storetype'));
+            $list[$imagecategory->getVar('imgcat_id')] = $imagecategory->getVar('imgcat_name');
             foreach ($list as $value => $name) {
                 echo '<option value="' . $value . '"' . (($value == $images[$i]->getVar('imgcat_id')) ? ' selected="selected"' : '') . '>' . $name . '</option>';
             }
@@ -567,6 +624,9 @@ if ($op === 'listimg') {
 
 //edit category - start
 if ($op === 'editcat') {
+    if (!$isadmin) {
+        redirect_header($current_file . '?target=' . $target, 3, _NOPERM);
+    }
     if ($imgcat_id <= 0) {
         redirect_header($current_file . '?target=' . $target, 1);
     }

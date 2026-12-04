@@ -15,7 +15,16 @@ XOOPS 2.5.x Changelog (Language changes: see: /docs/lang_diff.txt)
   - existing "remember me" cookies are refused once; users sign in again
   - when a sign-in upgrades the stored password hash (for example after a PHP upgrade raised the default cost), the account's cookies on other devices end once
   - known limits: sign-out clears only this browser's cookie, so a copy made earlier stays valid until it expires or the password changes; reactivating an account with an unchanged password revives its unexpired cookies; on LDAP/AD sites a change made only in the directory takes effect when the local account changes; sites that disable session id regeneration cannot use "remember me"
-* tests: PHPUnit 9.6 tests for the "remember me" checks under tests/ (development only, left out of release archives)
+* security: tighten the image manager of the TinyMCE 3 and TinyMCE 5 editors (class/xoopseditor/tinymce/tinymce/jscripts/tiny_mce/plugins/xoopsimagemanager/xoopsimagebrowser.php, class/xoopseditor/tinymce5/tinymce5/jscripts/tiny_mce/plugins/xoopsimagemanager/xoopsimagemanager.php)
+  - adding, editing and deleting image categories requires the right to manage images, as in System, Images
+  - uploading an image requires the write right on the chosen category, deleting one the write right on the image's own category (an image without a category can only be deleted by those who manage images), and listing a category's images its read right
+  - saving changes to images (TinyMCE 3) requires the write right on each image's category and on the category it is moved to, and refuses a move to a category that does not exist or stores its images differently (database or file); the category chosen for each image is kept instead of being lost on save, and the list of categories offers those the user may save into, always with the image's current one
+  - the image list (TinyMCE 3) reads the size of an image stored in the database from its data, instead of requesting image.php, which would show the size of the blank image for a category Anonymous may not read
+  - only the fields of the plugin's own forms are read from the request; other posted names no longer overwrite the page's variables
+  - the upload, category edit and category delete forms of the TinyMCE 5 plugin work again: the category and image numbers they post are read, not only those in the address
+  - deleting an image category no longer stops with a fatal error on PHP 8: its messages use the names of System, Images, and a failure is reported instead of failing itself
+  - the same checks the TinyMCE 5 and 7 plugins of XOOPS 2.7 received in 2.7.3 and 2.7.4
+* tests: PHPUnit 9.6 tests for the "remember me" checks and the image manager plugins under tests/ (development only, left out of release archives)
 
 ===================================
 2.5.11.3                 2026/11/18
