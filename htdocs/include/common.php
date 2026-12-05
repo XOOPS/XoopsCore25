@@ -233,31 +233,56 @@ if ($xoopsConfig['use_mysession']
 
 /**
  * Load xoopsUserId from cookie if "Remember me" is enabled.
+ *
+ * The cookie is a token signed with the site's "rememberme" key that carries
+ * a keyed fingerprint of the stored password hash. The account is loaded and
+ * checked before the session is seeded, so a token for a missing or inactive
+ * account, or one issued before a password change, never becomes a session.
+ * The cookie is not renewed here: it expires 30 days after the password
+ * sign-in that issued it.
  */
-$rememberClaims = false;
-if (empty($_SESSION['xoopsUserId'])
-    && !empty($GLOBALS['xoopsConfig']['usercookie'])
+xoops_load('XoopsUserUtility');
+$rememberRestored = false;
+$rememberToken    = null;
+if (empty($_SESSION['xoopsUserId']) && !empty($GLOBALS['xoopsConfig']['usercookie'])
+    && isset($_COOKIE[$GLOBALS['xoopsConfig']['usercookie']])
 ) {
-    $rememberClaims = \Xmf\Jwt\TokenReader::fromCookie('rememberme', $GLOBALS['xoopsConfig']['usercookie']);
-    if (false !== $rememberClaims && !empty($rememberClaims->uid)) {
-        $_SESSION['xoopsUserId'] = $rememberClaims->uid;
-    } else {
-        xoops_setcookie($GLOBALS['xoopsConfig']['usercookie'], null, time() - 3600, '/', XOOPS_COOKIE_DOMAIN, 0, true);
-        xoops_setcookie($GLOBALS['xoopsConfig']['usercookie'], null, time() - 3600);
-    }
+    // raw value: rememberedUser() refuses anything that is not a non-empty string,
+    // such as an array sent as name[]=, which string filters would convert with a notice
+    $rememberToken = $_COOKIE[$GLOBALS['xoopsConfig']['usercookie']];
 }
+if (null !== $rememberToken) {
+    $rememberUser = XoopsUserUtility::rememberedUser($rememberToken, $member_handler);
+    if (false === $rememberUser) {
+        XoopsUserUtility::clearRememberCookie();
+    } elseif ($rememberUser instanceof XoopsUser) {
+        // never attach an account to a session id the visitor may have supplied;
+        // if the id does not change, the cookie stays and a later request retries
+        $rememberOldId = session_id();
+        if ($sess_handler->regenerate_id(true) && '' !== session_id() && session_id() !== $rememberOldId) {
+            // start from an empty session, as password sign-in does, so no state
+            // from the anonymous session (form tokens, groups) carries over
+            $_SESSION                    = array();
+            $_SESSION['xoopsUserId']     = (int) $rememberUser->getVar('uid');
+            $_SESSION['xoopsUserGroups'] = $rememberUser->getGroups();
+            $rememberRestored            = true;
+        }
+    }
+    // null: no signing key is available right now, so the cookie is kept
+}
+unset($rememberToken, $rememberUser, $rememberOldId);
 
 /**
  * Log user in and deal with Sessions and Cookies
  */
 if (!empty($_SESSION['xoopsUserId'])) {
     $xoopsUser = $member_handler->getUser($_SESSION['xoopsUserId']);
-    if (!is_object($xoopsUser)) {
+    // an account deactivated after sign-in loses its session on the next request
+    if (!is_object($xoopsUser) || !$xoopsUser->isActive()) {
         $xoopsUser = '';
         $_SESSION  = array();
         session_destroy();
-        xoops_setcookie($GLOBALS['xoopsConfig']['usercookie'], null, time() - 3600, '/', XOOPS_COOKIE_DOMAIN, 0, true);
-        xoops_setcookie($GLOBALS['xoopsConfig']['usercookie'], null, time() - 3600);
+        XoopsUserUtility::clearRememberCookie();
     } else {
         if (((int)$xoopsUser->getVar('last_login') + 60 * 5) < time()) {
             $sql = 'UPDATE ' . $xoopsDB->prefix('users') . " SET last_login = '" . time()
@@ -277,26 +302,11 @@ if (!empty($_SESSION['xoopsUserId'])) {
         } else {
             $_SESSION['xoopsUserGroups'] = $xoopsUser->getGroups();
         }
-        if (is_object($rememberClaims)) {   // only do during a 'remember me' login
+        if ($rememberRestored) {   // only do during a 'remember me' login
             $user_theme = $xoopsUser->getVar('theme');
             if ($user_theme != $xoopsConfig['theme_set'] && in_array($user_theme, $xoopsConfig['theme_set_allowed'])) {
                 $_SESSION['xoopsUserTheme'] = $user_theme;
             }
-            // update our remember me cookie
-            $claims = array(
-                'uid' => $_SESSION['xoopsUserId'],
-            );
-            $rememberTime = 60*60*24*30;
-            $token = \Xmf\Jwt\TokenFactory::build('rememberme', $claims, $rememberTime);
-            xoops_setcookie(
-                $GLOBALS['xoopsConfig']['usercookie'],
-                $token,
-                time() + $rememberTime,
-                '/',
-                XOOPS_COOKIE_DOMAIN,
-                (XOOPS_PROT === 'https://'),
-                true
-            );
         }
         $xoopsUserIsAdmin = $xoopsUser->isAdmin();
     }

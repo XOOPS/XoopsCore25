@@ -14,3 +14,8 @@ htdocs/xoops_data/protector/*
 htdocs/xoops_data/data/secure.php
 htdocs/xoops_data/data/license.php
 htdocs/xoops_data/data/*key*
+
+# development-only test tooling
+tests/vendor/
+tests/composer.lock
+tests/.phpunit.result.cache

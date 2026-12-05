@@ -1,0 +1,15 @@
+{
+    "name": "xoops/xoopscore25-tests",
+    "description": "Development-only test tooling for XOOPS 2.5.11 core; not shipped with releases",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "require-dev": {
+        "phpunit/phpunit": "^9.6"
+    },
+    "config": {
+        "platform": {
+            "php": "7.4.0"
+        },
+        "sort-packages": true
+    }
+}
