@@ -39,6 +39,9 @@
  */
 final class SmokeSite
 {
+    /** PHP levels that end the request; neither error_reporting() nor @ hides them from the report */
+    const FATAL = E_ERROR | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR | E_PARSE;
+
     /** @var string table prefix and temporary directory name */
     public $prefix;
     /** @var string private temporary root */
@@ -78,7 +81,7 @@ final class SmokeSite
         $this->docroot = $this->temp . '/htdocs';
         $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $error);
         self::check(is_resource($socket), 'Cannot reserve an HTTP port');
-        $this->url = 'http://' . stream_socket_get_name($socket, false);
+        $this->url = 'http://' . stream_socket_get_name($socket, false); // NOSONAR: PHP's built-in server on 127.0.0.1 speaks only HTTP
         fclose($socket);
     }
 
@@ -331,9 +334,10 @@ final class SmokeSite
     /**
      * PHP errors recorded since the previous call, one entry per distinct error.
      *
-     * Deprecations always count. Warnings and notices count unless they were
-     * silenced (error_reporting() lacked their bit when they fired). Errors the
-     * code silenced with @ never reach a visitor and are marked atSign.
+     * Deprecations and fatal errors always count. Warnings and notices count
+     * unless they were silenced (error_reporting() lacked their bit when they
+     * fired). Warnings and notices the code silenced with @ never reach a
+     * visitor and are marked atSign.
      *
      * @return list<array{level:string, message:string, file:string, line:int, uri:string, silenced:bool, atSign:bool}>
      */
@@ -345,14 +349,15 @@ final class SmokeSite
             if (!is_array($row)) {
                 continue;
             }
+            $fatal   = ((int) $row['no'] & self::FATAL) !== 0;
             $found[] = array(
                 'level'    => self::levelName((int) $row['no']),
                 'message'  => (string) $row['msg'],
                 'file'     => $this->relative((string) $row['file']),
                 'line'     => (int) $row['line'],
                 'uri'      => (string) $row['uri'],
-                'silenced' => ((int) $row['no'] & (int) $row['rep']) === 0,
-                'atSign'   => $this->usedAtSign((string) $row['file'], (int) $row['line'], (string) $row['msg'], (int) $row['rep']),
+                'silenced' => !$fatal && ((int) $row['no'] & (int) $row['rep']) === 0,
+                'atSign'   => !$fatal && $this->usedAtSign((string) $row['file'], (int) $row['line'], (string) $row['msg'], (int) $row['rep']),
             );
         }
         preg_match_all('/^\[[^\]]*\] PHP ([A-Za-z ]+):\s+(.*) in (\S.*) on line (\d+)$/m', $this->unread($this->temp . '/php-error.log'), $php, PREG_SET_ORDER);
@@ -380,9 +385,8 @@ final class SmokeSite
      */
     private function usedAtSign($file, $line, $message, $reporting)
     {
-        $fatal = E_ERROR | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR | E_PARSE;
         if (PHP_VERSION_ID >= 80000) {
-            return $reporting === $fatal;
+            return $reporting === self::FATAL;
         }
         if ($reporting !== 0 || !preg_match('/\b([A-Za-z_]\w*)\(\)/', $message, $m) || !is_file($file)) {
             return false;

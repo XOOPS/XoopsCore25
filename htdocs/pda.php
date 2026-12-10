@@ -24,22 +24,28 @@ echo '<html><head><title>' . htmlspecialchars($xoopsConfig['sitename'], ENT_QUOT
       </head>
       <body>";
 
-$sql    = 'SELECT storyid, title FROM ' . $xoopsDB->prefix('stories') . ' WHERE published>0 AND published<' . time() . ' ORDER BY published DESC';
-$result = $xoopsDB->query($sql, 10, 0);
-//TODO Remove this hardcoded string
-if (!$xoopsDB->isResultSet($result)) {
-    //    echo 'An error occured';
-       throw new \RuntimeException(
-       \sprintf(_DB_QUERY_ERROR, $sql) . $xoopsDB->error(), E_USER_ERROR
-   );
-} else {
-    echo "<img src='images/logo.gif' alt='" . htmlspecialchars($xoopsConfig['sitename'], ENT_QUOTES | ENT_HTML5) . "' border='0' /><br>";
-    echo '<h2>' . htmlspecialchars($xoopsConfig['slogan'], ENT_QUOTES | ENT_HTML5) . '</h2>';
-    echo '<div>';
+// The story list comes from the News module; without it the page shows only the site name and slogan.
+/** @var XoopsModuleHandler $module_handler */
+$module_handler = xoops_getHandler('module');
+$newsModule     = $module_handler->getByDirname('news');
+$result         = false;
+if (is_object($newsModule) && $newsModule->getVar('isactive')) {
+    $sql    = 'SELECT storyid, title FROM ' . $xoopsDB->prefix('stories') . ' WHERE published>0 AND published<' . time() . ' ORDER BY published DESC';
+    $result = $xoopsDB->query($sql, 10, 0);
+    if (!$xoopsDB->isResultSet($result)) {
+        throw new \RuntimeException(
+            \sprintf(_DB_QUERY_ERROR, $sql) . $xoopsDB->error(), E_USER_ERROR
+        );
+    }
+}
+echo "<img src='images/logo.gif' alt='" . htmlspecialchars($xoopsConfig['sitename'], ENT_QUOTES | ENT_HTML5) . "' border='0' /><br>";
+echo '<h2>' . htmlspecialchars($xoopsConfig['slogan'], ENT_QUOTES | ENT_HTML5) . '</h2>';
+echo '<div>';
+if (false !== $result) {
     while (false !== ($fetched = $xoopsDB->fetchRow($result))) {
         list($storyid, $title) = $fetched;
         echo "<a href='" . XOOPS_URL . "/modules/news/print.php?storyid=$storyid'>" . htmlspecialchars($title, ENT_QUOTES | ENT_HTML5) . '</a><br>';
     }
-    echo '</div>';
 }
+echo '</div>';
 echo '</body></html>';

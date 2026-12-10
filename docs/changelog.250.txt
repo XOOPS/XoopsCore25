@@ -15,12 +15,13 @@ XOOPS 2.5.x Changelog (Language changes: see: /docs/lang_diff.txt)
   - constructors no longer return a value (class/file/file.php, XoopsFormDhtmlTextArea, XoopsFormSelectUser; PHP 8.6)
   - a failed configuration query in include/common.php reports the database error instead of stopping on an undefined variable
   - list() no longer receives false at the end of a database result or for a row that does not exist (14 loops and 9 lookups in banners.php, pda.php, class/model, XoopsTree, the session handler, the Profile and System modules and Protector; PHP 8.5)
-* fix: PHP warnings and notices that appeared on every PHP version
+* fix: PHP errors, warnings and notices that appeared on every PHP version
   - the session handler no longer fails to save a session when a second request in the same second writes the same data (MySQL reports that row as unchanged, and the insert then hit the duplicate key: "Failed to write session data") (kernel/session.php)
   - the image manager without any image category no longer reads undefined template variables (imagemanager.php)
+  - pda.php no longer stops with a database error on a site without the News module; it then shows the site name and slogan only (pda.php)
   - a request without a User-Agent header, such as a script or a monitor, gets security tokens without a notice (class/xoopssecurity.php)
   - the installer checks that license.php is writable before touching it; touch() can fail on Windows (install/page_tablesfill.php)
-  - the image manager links the stylesheet of any language folder that has one, including names with a dot, and URL-encodes the folder name (imagemanager.php)
+  - the image manager links the language stylesheet for folder names of ASCII letters, digits, dots, hyphens and underscores (such as persian.UTF-8), and URL-encodes the folder name (imagemanager.php)
 * library: Smarty 4.6.1 replaces Smarty 3.1.48, which has dynamic-property deprecations on PHP 8.2+ and three open security advisories (class/libraries)
   - XoopsTpl extends Smarty, as SmartyBC no longer exists; XoopsTpl keeps the Smarty 2 style method names SmartyBC offered, including trigger_error()
   - the count, strstr, trim and file_exists modifiers are registered; other PHP functions used as modifiers in module templates raise a Smarty deprecation notice and should be registered by the module
