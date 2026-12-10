@@ -50,14 +50,15 @@ if (isset($_POST['delete_messages']) && (isset($_POST['msg_id']) || isset($_POST
         include $GLOBALS['xoops']->path('footer.php');
         exit();
     } else {
-        $clean_msg_id = json_decode($_POST['msg_ids'], true, 2);
-        if (!empty($clean_msg_id)) {
-            $clean_msg_id = array_map('intval', $clean_msg_id);
-        }
+        $clean_msg_id = json_decode(Request::getString('msg_ids', '', 'POST'), true, 2);
+        $clean_msg_id = is_array($clean_msg_id) ? array_values(array_map('intval', $clean_msg_id)) : array();
         $size = count($clean_msg_id);
         $msg  =& $clean_msg_id;
         for ($i = 0; $i < $size; ++$i) {
             $pm = $pm_handler->get($msg[$i]);
+            if (!is_object($pm)) {
+                continue;
+            }
             if ($pm->getVar('to_userid') == $GLOBALS['xoopsUser']->getVar('uid')) {
                 $pm_handler->setTodelete($pm);
             } elseif ($pm->getVar('from_userid') == $GLOBALS['xoopsUser']->getVar('uid')) {
@@ -72,11 +73,14 @@ if (isset($_POST['move_messages']) && isset($_POST['msg_id'])) {
     if (!$GLOBALS['xoopsSecurity']->check()) {
         $GLOBALS['xoopsTpl']->assign('errormsg', implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
     } else {
-        $size = count($_POST['msg_id']);
-        $msg  = $_POST['msg_id'];
+        $msg  = array_values(array_map('intval', Request::getArray('msg_id', array(), 'POST')));
+        $size = count($msg);
         if ($op === 'save') {
             for ($i = 0; $i < $size; ++$i) {
                 $pm = $pm_handler->get($msg[$i]);
+                if (!is_object($pm)) {
+                    continue;
+                }
                 if ($pm->getVar('to_userid') == $GLOBALS['xoopsUser']->getVar('uid')) {
                     $pm_handler->setTosave($pm, 0);
                 } elseif ($pm->getVar('from_userid') == $GLOBALS['xoopsUser']->getVar('uid')) {
@@ -91,9 +95,14 @@ if (isset($_POST['move_messages']) && isset($_POST['msg_id'])) {
             }
             for ($i = 0; $i < $size; ++$i) {
                 $pm = $pm_handler->get($msg[$i]);
-                if ($op === 'in') {
+                if (!is_object($pm)) {
+                    continue;
+                }
+                // Only the recipient may save an inbox message, and only the
+                // sender may save an outbox message.
+                if ($op === 'in' && $pm->getVar('to_userid') == $GLOBALS['xoopsUser']->getVar('uid')) {
                     $pm_handler->setTosave($pm);
-                } elseif ($op === 'out') {
+                } elseif ($op === 'out' && $pm->getVar('from_userid') == $GLOBALS['xoopsUser']->getVar('uid')) {
                     $pm_handler->setFromsave($pm);
                 }
                 unset($pm);
