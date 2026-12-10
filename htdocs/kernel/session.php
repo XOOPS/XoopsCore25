@@ -143,7 +143,9 @@ class XoopsSessionHandler implements SessionHandlerInterface
 
         $result = $this->db->query($sql);
         if ($this->db->isResultSet($result)) {
-            if (list($sess_data, $sess_ip) = $this->db->fetchRow($result)) {
+            $fetched = $this->db->fetchRow($result);
+            if (false !== $fetched) {
+                list($sess_data, $sess_ip) = $fetched;
                 if ($this->securityLevel > 1) {
                     if (false === $ip->sameSubnet(
                         $sess_ip,
@@ -183,13 +185,19 @@ class XoopsSessionHandler implements SessionHandlerInterface
             $sessionId
         );
         $this->db->queryF($sql);
+        // MySQL counts a row whose values did not change as not affected (a second
+        // request in the same second with the same data): the row exists, so the
+        // insert updates it instead of failing on the duplicate key.
         if (!$this->db->getAffectedRows()) {
             $sql = sprintf(
-                'INSERT INTO %s (sess_id, sess_updated, sess_ip, sess_data) VALUES (%s, %u, %s, %s)',
+                'INSERT INTO %s (sess_id, sess_updated, sess_ip, sess_data) VALUES (%s, %u, %s, %s)'
+                . ' ON DUPLICATE KEY UPDATE sess_updated = %u, sess_data = %s',
                 $this->db->prefix('session'),
                 $sessionId,
                 time(),
                 $this->db->quote($remoteAddress),
+                $this->db->quote($data),
+                time(),
                 $this->db->quote($data)
             );
 

@@ -14,23 +14,23 @@ here="$(cd "$(dirname "$0")" && pwd)"
 out="${XOOPS25_SMOKE_OUT:-${TMPDIR:-/tmp}}"
 mkdir -p "$out"
 
-if [ "$#" -gt 0 ]; then
+if [[ "$#" -gt 0 ]]; then
     phps=("$@")
-elif [ -n "${XOOPS25_SMOKE_PHPS:-}" ]; then
+elif [[ -n "${XOOPS25_SMOKE_PHPS:-}" ]]; then
     read -r -a phps <<< "$XOOPS25_SMOKE_PHPS"
 else
     phps=()
     for v in php7.4.33 php8.0.30 php8.1.31 php8.2.0 php8.3.0 php8.4.0 php8.5.0 php8.6.0; do
-        [ -x "/c/wamp64/bin/php/$v/php.exe" ] && phps+=("/c/wamp64/bin/php/$v/php.exe")
+        [[ -x "/c/wamp64/bin/php/$v/php.exe" ]] && phps+=("/c/wamp64/bin/php/$v/php.exe")
     done
 fi
 
 # A matrix that ran nothing must not pass.
-if [ -z "${XOOPS25_SMOKE_DATABASE:-}" ]; then
+if [[ -z "${XOOPS25_SMOKE_DATABASE:-}" ]]; then
     echo "Set XOOPS25_SMOKE_DATABASE to an explicitly disposable database." >&2
     exit 2
 fi
-if [ "${#phps[@]}" -eq 0 ]; then
+if [[ "${#phps[@]}" -eq 0 ]]; then
     echo "No PHP binaries: pass them as arguments or in XOOPS25_SMOKE_PHPS." >&2
     exit 2
 fi
@@ -42,7 +42,7 @@ for php in "${phps[@]}"; do
     log="$out/smoke-$version.log"
     "$php" -d xdebug.mode=off -d opcache.enable_cli=0 "$here/run.php" > "$log" 2>&1
     code=$?
-    [ "$code" -ne 0 ] && status=1
+    [[ "$code" -ne 0 ]] && status=1
     # Only a run that reached the summary line checked the site.
     grep -q "distinct PHP problem" "$log" || status=1
     echo "$(tail -n 1 "$log")  [exit $code, log $log]"

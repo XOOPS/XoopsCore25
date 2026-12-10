@@ -109,7 +109,8 @@ class XoopsTree
         if ($count == 0) {
             return $idarray;
         }
-        while (false !== (list($id) = $this->db->fetchRow($result))) {
+        while (false !== ($fetched = $this->db->fetchRow($result))) {
+            list($id) = $fetched;
             $idarray[] = $id;
         }
 
@@ -141,7 +142,8 @@ class XoopsTree
         if ($count == 0) {
             return $idarray;
         }
-        while (false !== (list($r_id) = $this->db->fetchRow($result))) {
+        while (false !== ($fetched = $this->db->fetchRow($result))) {
+            list($r_id) = $fetched;
             $idarray[] = $r_id;
             $idarray   = $this->getAllChildId($r_id, $order, $idarray);
         }
@@ -171,7 +173,7 @@ class XoopsTree
                 \sprintf(_DB_QUERY_ERROR, $sql) . $this->db->error(), E_USER_ERROR
             );
         }
-        list($r_id) = $this->db->fetchRow($result);
+        list($r_id) = $this->db->fetchRow($result) ?: array(null);
         $r_id = (int)$r_id;
         if ($r_id === 0) {
             return $idarray;
@@ -204,7 +206,7 @@ class XoopsTree
         if ($this->db->getRowsNum($result) == 0) {
             return $path;
         }
-        list($parentid, $name) = $this->db->fetchRow($result);
+        list($parentid, $name) = $this->db->fetchRow($result) ?: array(null, null);
         $myts = \MyTextSanitizer::getInstance();
         $parentid = (int)$parentid;
         $name = $myts->htmlSpecialChars($name);
@@ -252,7 +254,8 @@ class XoopsTree
         if ($none) {
             echo "<option value='0'>----</option>\n";
         }
-        while (false !== (list($catid, $name) = $this->db->fetchRow($result))) {
+        while (false !== ($fetched = $this->db->fetchRow($result))) {
+            list($catid, $name) = $fetched;
             $sel = '';
             if ($catid == $preset_id) {
                 $sel = " selected";
@@ -296,7 +299,7 @@ class XoopsTree
         if ($this->db->getRowsNum($result) == 0) {
             return $path;
         }
-        list($parentid, $name) = $this->db->fetchRow($result);
+        list($parentid, $name) = $this->db->fetchRow($result) ?: array(null, null);
         $myts = \MyTextSanitizer::getInstance();
         $name = $myts->htmlSpecialChars($name);
         $parentid = (int)$parentid;
@@ -330,7 +333,7 @@ class XoopsTree
         if ($this->db->getRowsNum($result) == 0) {
             return $path;
         }
-        list($parentid) = $this->db->fetchRow($result);
+        list($parentid) = $this->db->fetchRow($result) ?: array(null);
         $path = '/' . $sel_id . $path . '';
         $parentid = (int)$parentid;
         if ($parentid === 0) {

@@ -109,7 +109,7 @@ function bannerstats()
             \sprintf(_DB_QUERY_ERROR, $sql) . $xoopsDB->error(), E_USER_ERROR
         );
     }
-    list($cid, $name, $passwd) = $xoopsDB->fetchRow($result);
+    list($cid, $name, $passwd) = $xoopsDB->fetchRow($result) ?: array(null, null, null);
     if ($_SESSION['banner_pass'] == $passwd) {
         include $GLOBALS['xoops']->path('header.php');
         $cid = (int)$cid;
@@ -141,7 +141,8 @@ function bannerstats()
             );
         }
         $i      = 0;
-        while (false !== (list($bid, $imptotal, $impmade, $clicks, $date) = $xoopsDB->fetchRow($result))) {
+        while (false !== ($fetched = $xoopsDB->fetchRow($result))) {
+            list($bid, $imptotal, $impmade, $clicks, $date) = $fetched;
             if ($impmade == 0) {
                 $percent = 0;
             } else {
@@ -174,7 +175,8 @@ function bannerstats()
                 \sprintf(_DB_QUERY_ERROR, $sql) . $xoopsDB->error(), E_USER_ERROR
             );
         }
-        while (false !== (list($bid, $imageurl, $clickurl, $htmlbanner, $htmlcode) = $xoopsDB->fetchRow($result))) {
+        while (false !== ($fetched = $xoopsDB->fetchRow($result))) {
+            list($bid, $imageurl, $clickurl, $htmlbanner, $htmlcode) = $fetched;
             $numrows = $xoopsDB->getRowsNum($result);
             if ($numrows > 1) {
                 echo '<br>';
@@ -221,7 +223,8 @@ function bannerstats()
                   <tfoot><tr><td colspan='6'></td></tr></tfoot>";
 
             $i = 0;
-            while (false !== (list($bid, $impressions, $clicks, $datestart, $dateend) = $xoopsDB->fetchRow($result))) {
+            while (false !== ($fetched = $xoopsDB->fetchRow($result))) {
+                list($bid, $impressions, $clicks, $datestart, $dateend) = $fetched;
                 if ($impressions == 0) {
                     $percent = 0;
                 } else {
@@ -259,7 +262,7 @@ function emailStats($cid, $bid)
         $sql     = sprintf('SELECT name, email, passwd FROM %s WHERE cid=%u AND login=%s', $xoopsDB->prefix('bannerclient'), $cid, $xoopsDB->quoteString($_SESSION['banner_login']));
         $result2 = $xoopsDB->query($sql);
         if ($xoopsDB->isResultSet($result2)) {
-            list($name, $email, $passwd) = $xoopsDB->fetchRow($result2);
+            list($name, $email, $passwd) = $xoopsDB->fetchRow($result2) ?: array(null, null, null);
             if ($_SESSION['banner_pass'] == $passwd) {
                 if ($email == '') {
                     redirect_header('banners.php', 3, sprintf(_BANNERS_MAIL_ERROR, $name));
@@ -267,7 +270,7 @@ function emailStats($cid, $bid)
                     $sql    = 'SELECT bid, imptotal, impmade, clicks, imageurl, clickurl, date FROM ' . $xoopsDB->prefix('banner') . " WHERE bid={$bid} AND cid={$cid}";
                     $result = $xoopsDB->query($sql);
                     if ($xoopsDB->isResultSet($result)) {
-                        list($bid, $imptotal, $impmade, $clicks, $imageurl, $clickurl, $date) = $xoopsDB->fetchRow($result);
+                        list($bid, $imptotal, $impmade, $clicks, $imageurl, $clickurl, $date) = $xoopsDB->fetchRow($result) ?: array(null, null, null, null, null, null, null);
                         if ($impmade == 0) {
                             $percent = 0;
                         } else {
@@ -315,7 +318,7 @@ function change_banner_url_by_client($cid, $bid, $url)
         $sql    = sprintf('SELECT passwd FROM %s WHERE cid=%u AND login=%s', $xoopsDB->prefix('bannerclient'), $cid, $xoopsDB->quoteString($_SESSION['banner_login']));
         $result = $xoopsDB->query($sql);
         if ($xoopsDB->isResultSet($result)) {
-            list($passwd) = $xoopsDB->fetchRow($result);
+            list($passwd) = $xoopsDB->fetchRow($result) ?: array(null);
             if ($_SESSION['banner_pass'] == $passwd) {
                 $sql = sprintf('UPDATE %s SET clickurl=%s WHERE bid=%u AND cid=%u', $xoopsDB->prefix('banner'), $xoopsDB->quoteString($url), $bid, $cid);
                 if ($xoopsDB->query($sql)) {
@@ -343,7 +346,7 @@ function clickbanner($bid)
                 \sprintf(_DB_QUERY_ERROR, $sql) . $xoopsDB->error(), E_USER_ERROR
             );
         }
-        list($clickurl) = $xoopsDB->fetchRow($result);
+        list($clickurl) = $xoopsDB->fetchRow($result) ?: array(null);
         if ($clickurl) {
             if ($GLOBALS['xoopsSecurity']->checkReferer()) {
                 $xoopsDB->queryF('UPDATE ' . $xoopsDB->prefix('banner') . " SET clicks=clicks+1 WHERE bid=$bid");

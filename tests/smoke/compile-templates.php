@@ -9,7 +9,7 @@
  * compiled; nothing is rendered.
  */
 
-include __DIR__ . '/mainfile.php';
+include_once __DIR__ . '/mainfile.php';
 require_once XOOPS_ROOT_PATH . '/class/template.php';
 
 $xoopsLogger->activated = false;

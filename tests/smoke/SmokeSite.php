@@ -455,7 +455,9 @@ final class SmokeSite
         $file   = $this->docroot . '/class/logger/xoopslogger.php';
         $code   = (string) file_get_contents($file);
         $log    = var_export($this->temp . '/smoke-errors.log', true);
-        $record = '@file_put_contents(' . $log . ', json_encode(array("no" => %s, "msg" => (string) %s, "file" => (string) %s, "line" => (int) %s, "rep" => error_reporting(), "uri" => isset($_SERVER["REQUEST_URI"]) ? $_SERVER["REQUEST_URI"] : "cli")) . "\n", FILE_APPEND);';
+        // error_reporting() is read before the @ write: inside an @ expression it
+        // returns 0 (PHP 7) or the fatal levels only (PHP 8), whatever the error.
+        $record = '$smokeReporting = error_reporting(); @file_put_contents(' . $log . ', json_encode(array("no" => %s, "msg" => (string) %s, "file" => (string) %s, "line" => (int) %s, "rep" => $smokeReporting,"uri" => isset($_SERVER["REQUEST_URI"]) ? $_SERVER["REQUEST_URI"] : "cli")) . "\n", FILE_APPEND);';
         $count  = 0;
         $code   = preg_replace(
             '/(function XoopsErrorHandler_HandleError\([^)]*\)\s*\{)/',

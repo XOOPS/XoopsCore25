@@ -23,8 +23,9 @@ include __DIR__ . '/mainfile.php';
 // The current language's stylesheet, if it has one (the templates cannot look for it in Smarty 4)
 $language_stylesheet_url = '';
 $language                = basename((string) $xoopsConfig['language']);
-if (preg_match('/^[A-Za-z0-9_-]+$/', $language) && file_exists(XOOPS_ROOT_PATH . '/language/' . $language . '/style.css')) {
-    $language_stylesheet_url = XOOPS_URL . '/language/' . $language . '/style.css';
+// Any language folder name (such as persian.UTF-8 or _custom), but never one starting with a dot.
+if (preg_match('/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/', $language) && file_exists(XOOPS_ROOT_PATH . '/language/' . $language . '/style.css')) {
+    $language_stylesheet_url = XOOPS_URL . '/language/' . rawurlencode($language) . '/style.css';
 }
 
 // Get Action type
@@ -57,8 +58,10 @@ switch ($op) {
         $xoopsTpl->assign('lang_align', _ALIGN);
         $xoopsTpl->assign('lang_add', _ADD);
         $xoopsTpl->assign('lang_close', _CLOSE);
+        // The category selector is in the template whether or not a category exists.
+        $xoopsTpl->assign('lang_go', _GO);
+        $xoopsTpl->assign('cat_options', '');
         if ($catcount > 0) {
-            $xoopsTpl->assign('lang_go', _GO);
             $catshow = Request::getInt('cat_id', 0, 'GET') ;
             //        $catshow = (!empty($catshow) && in_array($catshow, array_keys($catlist))) ? $catshow : 0;
             $catshow = (!empty($catshow) && array_key_exists($catshow, $catlist)) ? $catshow : 0;

@@ -3,7 +3,7 @@ build:
         analysis:
             environment:
                 php:
-                    version: 7.1
+                    version: 7.4
             project_setup:
                 override: true
             tests:
@@ -12,7 +12,10 @@ build:
 
 filter:
     excluded_paths:
-    - docs
+    - docs/
+    - extras/
+    - tests/
+    - htdocs/class/libraries/vendor/
 
 checks:
     php:

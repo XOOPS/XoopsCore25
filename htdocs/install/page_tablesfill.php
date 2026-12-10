@@ -83,8 +83,10 @@ require_once __DIR__ . '/include/makedata.php';
 $wizard->loadLangFile('install2');
 
 $licenseFile = XOOPS_VAR_PATH . '/data/license.php';
-$touched = touch($licenseFile);
-if ($touched) {
+// writeLicenseKey() creates the file with fopen('w'); probe its writability without
+// touch(), whose utime step warns on Windows even when the file is created.
+$licenseWritable = file_exists($licenseFile) ? is_writable($licenseFile) : is_writable(dirname($licenseFile));
+if ($licenseWritable) {
     $licenseReport = '<div class="alert alert-success"><span class="fa fa-check text-success"></span> '
         . writeLicenseKey() . '</div>';
 } else {

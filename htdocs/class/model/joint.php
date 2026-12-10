@@ -175,7 +175,8 @@ class XoopsModelJoint extends XoopsModelAbstract
             return false;
         }
         $ret = array();
-        while (false !== (list($id, $count) = $this->handler->db->fetchRow($result))) {
+        while (false !== ($fetched = $this->handler->db->fetchRow($result))) {
+            list($id, $count) = $fetched;
             $ret[$id] = $count;
         }
 

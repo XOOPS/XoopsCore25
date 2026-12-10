@@ -30,7 +30,7 @@ if (!getenv('XOOPS25_SMOKE_DATABASE')) {
     echo "SKIP: set XOOPS25_SMOKE_DATABASE to an explicitly disposable database.\n";
     exit(0);
 }
-require __DIR__ . '/SmokeSite.php';
+require_once __DIR__ . '/SmokeSite.php';
 
 /** Text that means a page failed even when PHP logged nothing. */
 const SMOKE_FAILURE_MARKERS = array(
@@ -294,12 +294,12 @@ try {
 $distinct = array();
 $atSign   = array();
 foreach ($problems as $p) {
-    if ($p['silenced'] && strpos($p['level'], 'DEPRECATED') === false) {
-        continue;
-    }
     // Silenced with @ by the code itself: never shown to a visitor, listed for information.
     if ($p['atSign']) {
         $atSign[$p['level'] . ': ' . $p['message'] . ' in ' . $p['file'] . ':' . $p['line']] = true;
+        continue;
+    }
+    if ($p['silenced'] && strpos($p['level'], 'DEPRECATED') === false) {
         continue;
     }
     $key = $p['level'] . '|' . $p['message'] . '|' . $p['file'] . '|' . $p['line'];
