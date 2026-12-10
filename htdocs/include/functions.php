@@ -750,6 +750,27 @@ function xoops_getbanner()
 }
 
 /**
+ * The session name and id to append to a URL, as the SID constant gave them
+ *
+ * Empty when the browser sent the session cookie, or when sessions use cookies
+ * only (the PHP default). PHP 8.4 deprecates the SID constant; there the same
+ * value is computed.
+ *
+ * @return string "name=id" or ''
+ */
+function xoops_getSessionIdForUrl()
+{
+    if (PHP_VERSION_ID < 80400) {
+        return defined('SID') ? (string) SID : '';
+    }
+    if (session_status() !== PHP_SESSION_ACTIVE || ini_get('session.use_only_cookies') || isset($_COOKIE[session_name()])) {
+        return '';
+    }
+
+    return session_name() . '=' . session_id();
+}
+
+/**
  * Function to redirect a user to certain pages
  * @param        $url
  * @param int    $time
@@ -815,11 +836,12 @@ function redirect_header($url, $time = 3, $message = '', $addredirect = true, $a
             $url .= '&amp;xoops_redirect=' . urlencode($_SERVER['REQUEST_URI']);
         }
     }
-    if (defined('SID') && SID && (!isset($_COOKIE[session_name()]) || ($xoopsConfig['use_mysession'] && $xoopsConfig['session_name'] != '' && !isset($_COOKIE[$xoopsConfig['session_name']])))) {
+    $sid = xoops_getSessionIdForUrl();
+    if ($sid !== '' && (!isset($_COOKIE[session_name()]) || ($xoopsConfig['use_mysession'] && $xoopsConfig['session_name'] != '' && !isset($_COOKIE[$xoopsConfig['session_name']])))) {
         if (false === strpos($url, '?')) {
-            $url .= '?' . SID;
+            $url .= '?' . $sid;
         } else {
-            $url .= '&amp;' . SID;
+            $url .= '&amp;' . $sid;
         }
     }
     $url = preg_replace('/&amp;/i', '&', htmlspecialchars($url, ENT_QUOTES | ENT_HTML5));
@@ -1276,7 +1298,7 @@ function xoops_getBaseDomain($url)
         if (false !== filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
             return '';
         }
-        $regdom = new \Geekwright\RegDom\RegisteredDomain();
+        $regdom = new \Xoops\RegDom\RegisteredDomain();
         $host = $regdom->getRegisteredDomain($host);
     }
     return (null === $host) ? '' : $host;

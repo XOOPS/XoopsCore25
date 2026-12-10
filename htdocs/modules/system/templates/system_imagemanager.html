@@ -26,14 +26,9 @@
     <link rel="stylesheet" type="text/css" media="screen" href="<{xoAppUrl 'modules/system/css/imagemanager.css'}>">
     <link rel="stylesheet" type="text/css" media="screen" href="<{xoAppUrl 'media/font-awesome/css/font-awesome.min.css'}>">
 
-    <{php}>
-        $language = $GLOBALS['xoopsConfig']['language'];
-        if(file_exists(XOOPS_ROOT_PATH.'/language/'.$language.'/style.css')){
-        echo "
-        <link rel=\"stylesheet\" type=\"text/css\" media=\"all\" href=\"language/$language/style.css\">
-        ";
-        }
-    <{/php}>
+    <{if !empty($language_stylesheet_url)}>
+    <link rel="stylesheet" type="text/css" media="all" href="<{$language_stylesheet_url}>">
+    <{/if}>
 
 </head>
 

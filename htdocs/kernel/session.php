@@ -27,7 +27,7 @@ defined('XOOPS_ROOT_PATH') || exit('Restricted access');
  * @author              Taiwen Jiang <phppp@users.sourceforge.net>
  * @copyright       (c) 2000-2016 XOOPS Project (www.xoops.org)
  */
-class XoopsSessionHandler
+class XoopsSessionHandler implements SessionHandlerInterface
 {
     /**
      * Database connection
@@ -105,6 +105,7 @@ class XoopsSessionHandler
      *
      * @return bool
      */
+    #[\ReturnTypeWillChange]
     public function open($savePath, $sessionName)
     {
         return true;
@@ -115,6 +116,7 @@ class XoopsSessionHandler
      *
      * @return bool
      */
+    #[\ReturnTypeWillChange]
     public function close()
     {
         $this->gc_force();
@@ -129,6 +131,7 @@ class XoopsSessionHandler
      *
      * @return string Session data
      */
+    #[\ReturnTypeWillChange]
     public function read($sessionId)
     {
         $ip = \Xmf\IPAddress::fromRequest();
@@ -166,6 +169,7 @@ class XoopsSessionHandler
      *
      * @return bool
      **/
+    #[\ReturnTypeWillChange]
     public function write($sessionId, $data)
     {
         $myReturn = true;
@@ -202,6 +206,7 @@ class XoopsSessionHandler
      *
      * @return bool
      **/
+    #[\ReturnTypeWillChange]
     public function destroy($sessionId)
     {
         $sql = sprintf(
@@ -222,6 +227,7 @@ class XoopsSessionHandler
      * @param  int $expire Time in seconds until a session expires
      * @return bool
      **/
+    #[\ReturnTypeWillChange]
     public function gc($expire)
     {
         if (empty($expire)) {

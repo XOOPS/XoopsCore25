@@ -112,13 +112,13 @@ class XoopsCache
             extract($name);
         }
 
-        if (isset($_this->configs[$name])) {
-            $settings = array_merge($_this->configs[$name], $settings);
+        if (isset($_this->configs[(string) $name])) {
+            $settings = array_merge($_this->configs[(string) $name], $settings);
         } elseif (!empty($settings)) {
-            $_this->configs[$name] = $settings;
-        } elseif ($_this->configs !== null && isset($_this->configs[$_this->name])) {
+            $_this->configs[(string) $name] = $settings;
+        } elseif ($_this->configs !== null && isset($_this->configs[(string) $_this->name])) {
             $name     = $_this->name;
-            $settings = $_this->configs[$_this->name];
+            $settings = $_this->configs[(string) $_this->name];
         } else {
             $name = 'default';
             if (!empty($_this->configs['default'])) {
@@ -140,10 +140,10 @@ class XoopsCache
                 return false;
             }
             $_this->name           = $name;
-            $_this->configs[$name] = $_this->settings($engine);
+            $_this->configs[(string) $name] = $_this->settings($engine);
         }
 
-        $settings = $_this->configs[$name];
+        $settings = $_this->configs[(string) $name];
 
         return compact('engine', 'settings');
     }
@@ -218,7 +218,7 @@ class XoopsCache
         $config = null;
         if (is_array($duration)) {
             extract($duration);
-        } elseif (isset($_this->configs[$duration])) {
+        } elseif (isset($_this->configs[(string) $duration])) {
             $config   = $duration;
             $duration = null;
         }
@@ -353,11 +353,11 @@ class XoopsCache
     public function isInitialized($engine = null)
     {
         $_this = XoopsCache::getInstance();
-        if (!$engine && isset($_this->configs[$_this->name]['engine'])) {
-            $engine = $_this->configs[$_this->name]['engine'];
+        if (!$engine && isset($_this->configs[(string) $_this->name]['engine'])) {
+            $engine = $_this->configs[(string) $_this->name]['engine'];
         }
 
-        return isset($_this->engine[$engine]);
+        return isset($_this->engine[(string) $engine]);
     }
 
     /**
@@ -370,11 +370,11 @@ class XoopsCache
     public function settings($engine = null)
     {
         $_this = XoopsCache::getInstance();
-        if (!$engine && isset($_this->configs[$_this->name]['engine'])) {
-            $engine = $_this->configs[$_this->name]['engine'];
+        if (!$engine && isset($_this->configs[(string) $_this->name]['engine'])) {
+            $engine = $_this->configs[(string) $_this->name]['engine'];
         }
-        if (isset($_this->engine[$engine]) && null !== $_this->engine[$engine]) {
-            return $_this->engine[$engine]->settings();
+        if (isset($_this->engine[(string) $engine]) && null !== $_this->engine[(string) $engine]) {
+            return $_this->engine[(string) $engine]->settings();
         }
 
         return array();

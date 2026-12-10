@@ -5,5 +5,11 @@ rm -r vendor/smottt/wideimage/test
 rm -r vendor/kint-php/kint/build
 # apply patches
 patch -N vendor/symfony/yaml/Inline.php patches/Inline.php.patch
+# php-jwt 6.10.0 and geekwright/regdom 1.0.9 are the last releases for PHP 7.4:
+# explicit nullable parameters for PHP 8.4+
+patch -N vendor/firebase/php-jwt/src/JWT.php patches/JWT.php.patch
+patch -N vendor/firebase/php-jwt/src/JWK.php patches/JWK.php.patch
+patch -N vendor/firebase/php-jwt/src/CachedKeySet.php patches/CachedKeySet.php.patch
+patch -N vendor/geekwright/regdom/src/RegisteredDomain.php patches/RegisteredDomain.php.patch
 # freshen public suffix list
 vendor/bin/reloadpsl

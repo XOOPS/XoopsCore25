@@ -190,7 +190,8 @@ class XoopsCaptchaImageHandler
             return false;
         }
 
-        if (!imagedestroy($this->oImage)) {
+        // imagedestroy() is a no-op from PHP 8.0 and deprecated in 8.5.
+        if (PHP_VERSION_ID < 80000 && !imagedestroy($this->oImage)) {
             // Log or handle the error as you see fit
             return false;
         }
@@ -224,7 +225,9 @@ class XoopsCaptchaImageHandler
                 }
             }
         }
-        imagedestroy($oImage);
+        if (PHP_VERSION_ID < 80000) { // a no-op from PHP 8.0, deprecated in 8.5
+            imagedestroy($oImage);
+        }
 
         $this->height  = $MaxCharHeight + 2;
         $this->spacing = (int)(($this->config['num_chars'] * $MaxCharWidth) / $this->config['num_chars']);
@@ -271,7 +274,9 @@ class XoopsCaptchaImageHandler
         }
         if (!empty($BackgroundImage)) {
             imagecopyresized($this->oImage, $BackgroundImage, 0, 0, 0, 0, imagesx($this->oImage), imagesy($this->oImage), imagesx($BackgroundImage), imagesy($BackgroundImage));
-            imagedestroy($BackgroundImage);
+            if (PHP_VERSION_ID < 80000) { // a no-op from PHP 8.0, deprecated in 8.5
+                imagedestroy($BackgroundImage);
+            }
         } else {
             $this->drawBars();
         }

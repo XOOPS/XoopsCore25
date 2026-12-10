@@ -30,7 +30,7 @@ xoops_loadLanguage('global');
  * @author              Kazumi Ono <onokazu@xoops.org>
  * @copyright       (c) 2000-2022 XOOPS Project (https://xoops.org)
  */
-class XoopsTpl extends SmartyBC
+class XoopsTpl extends Smarty
 {
     /** @var xos_opal_Theme */
     public $currentTheme;
@@ -50,6 +50,12 @@ class XoopsTpl extends SmartyBC
         $this->setCompileDir(XOOPS_VAR_PATH . '/caches/smarty_compile');
         $this->compile_check   = \Smarty::COMPILECHECK_ON; // ($xoopsConfig['theme_fromfile'] == 1);
         $this->addPluginsDir(XOOPS_ROOT_PATH . '/class/smarty3_plugins');
+        // Smarty 4 deprecates PHP functions used as modifiers unless they are registered.
+        $this->registerPlugin('modifier', 'count', 'count');
+        $this->registerPlugin('modifier', 'strstr', 'strstr');
+        $this->registerPlugin('modifier', 'trim', 'trim');
+        $this->registerPlugin('modifier', 'file_exists', 'file_exists');
+        $this->registerFilter('pre', array(__CLASS__, 'rewriteLegacyPhpBlocks'));
         if ($xoopsConfig['debug_mode']) {
             $this->debugging_ctrl = 'URL';
             // $this->debug_tpl = XOOPS_ROOT_PATH . '/class/smarty/xoops_tpl/debug.tpl';
@@ -640,6 +646,53 @@ class XoopsTpl extends SmartyBC
     {
         $GLOBALS['xoopsLogger']->addDeprecated(__METHOD__ . " is deprecated, please use templateExists");
         return $this->templateExists($tpl_file);
+    }
+
+    /**
+     * Rewrites the {php} block the image manager templates had before Smarty 4
+     *
+     * Smarty 4 has no {php} tag. A template set cloned before the upgrade keeps
+     * its own copy of system_imagemanager.tpl (or .html) in the database; the
+     * block that linked the language stylesheet becomes the markup the shipped
+     * templates now use. Any other {php} block is left to Smarty.
+     *
+     * @param string $source template source
+     *
+     * @return string
+     */
+    public static function rewriteLegacyPhpBlocks($source)
+    {
+        if (strpos($source, '<{php}>') === false) {
+            return $source;
+        }
+
+        // Each block on its own: only the one that linked the language stylesheet is rewritten.
+        return (string) preg_replace_callback(
+            '#<\{php\}>(.*?)<\{/php\}>#s',
+            function ($block) {
+                if (preg_match('#^\s*\$language\s*=\s*\$GLOBALS\[\'xoopsConfig\'\]\[\'language\'\];#', $block[1]) !== 1
+                    || strpos($block[1], '/style.css') === false
+                ) {
+                    return $block[0];
+                }
+
+                return '<{if !empty($language_stylesheet_url)}><link rel="stylesheet" type="text/css" media="all" href="<{$language_stylesheet_url}>"><{/if}>';
+            },
+            $source
+        );
+    }
+
+    /**
+     * Triggers a Smarty error, as SmartyBC::trigger_error() did before Smarty 4
+     *
+     * @param string $error_msg  the message
+     * @param int    $error_type an E_USER_* level
+     *
+     * @return void
+     */
+    public function trigger_error($error_msg, $error_type = E_USER_WARNING)
+    {
+        trigger_error('Smarty error: ' . $error_msg, $error_type);
     }
 
     /**

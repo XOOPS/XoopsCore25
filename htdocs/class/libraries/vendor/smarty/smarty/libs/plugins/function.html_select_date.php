@@ -28,7 +28,7 @@
  *            - 2.0 complete rewrite for performance,
  *              added attributes month_names, *_id
  *
- * @link    http://www.smarty.net/manual/en/language.function.html.select.date.php {html_select_date}
+ * @link    https://www.smarty.net/manual/en/language.function.html.select.date.php {html_select_date}
  *           (Smarty online manual)
  * @version 2.0
  * @author  Andrei Zmievski
@@ -131,9 +131,6 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
             case 'day_value_format':
             case 'month_format':
             case 'month_value_format':
-            case 'day_size':
-            case 'month_size':
-            case 'year_size':
             case 'all_extra':
             case 'day_extra':
             case 'month_extra':
@@ -150,6 +147,13 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
             case 'day_id':
             case 'year_id':
                 $$_key = (string)$_value;
+                break;
+            case 'day_size':
+            case 'month_size':
+            case 'year_size':
+                // numeric HTML size attribute; cast to int (consistent with
+                // html_select_time) so it cannot break out of size="…" (CWE-79)
+                $$_key = (int)$_value;
                 break;
             case 'display_days':
             case 'display_months':
@@ -173,11 +177,11 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
     if (isset($time) && is_array($time)) {
         if (isset($time[$prefix . 'Year'])) {
             // $_REQUEST[$field_array] given
-            foreach (array(
+            foreach ([
                          'Y' => 'Year',
                          'm' => 'Month',
                          'd' => 'Day'
-                     ) as $_elementKey => $_elementName) {
+                     ] as $_elementKey => $_elementName) {
                 $_variableName = '_' . strtolower($_elementName);
                 $$_variableName =
                     isset($time[$prefix . $_elementName]) ? $time[$prefix . $_elementName] :
@@ -185,18 +189,18 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
             }
         } elseif (isset($time[$field_array][$prefix . 'Year'])) {
             // $_REQUEST given
-            foreach (array(
+            foreach ([
                          'Y' => 'Year',
                          'm' => 'Month',
                          'd' => 'Day'
-                     ) as $_elementKey => $_elementName) {
+                     ] as $_elementKey => $_elementName) {
                 $_variableName = '_' . strtolower($_elementName);
                 $$_variableName = isset($time[$field_array][$prefix . $_elementName]) ?
                     $time[$field_array][$prefix . $_elementName] : date($_elementKey);
             }
         } else {
             // no date found, use NOW
-            list($_year, $_month, $_day) = explode('-', date('Y-m-d'));
+            [$_year, $_month, $_day] = explode('-', date('Y-m-d'));
         }
     } elseif (isset($time) && preg_match("/(\d*)-(\d*)-(\d*)/", $time, $matches)) {
         $_year = $_month = $_day = null;
@@ -207,7 +211,7 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
         if (array_key_exists('time', $params)) {
             $_year = $_month = $_day = null;
         } else {
-            list($_year, $_month, $_day) = explode('-', date('Y-m-d'));
+            [$_year, $_month, $_day] = explode('-', date('Y-m-d'));
         }
     } else {
         $template->_checkPlugins(
@@ -219,7 +223,7 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
             )
         );
         $time = smarty_make_timestamp($time);
-	    list($_year, $_month, $_day) = explode('-', date('Y-m-d', $time));
+        [$_year, $_month, $_day] = explode('-', date('Y-m-d', $time));
     }
 
     // make syntax "+N" or "-N" work with $start_year and $end_year
@@ -258,10 +262,10 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
         }
         if ($year_as_text) {
             $_html_years =
-                '<input type="text" name="' . $_name . '" value="' . $_year . '" size="4" maxlength="4"' . $_extra .
+                '<input type="text" name="' . smarty_function_escape_special_chars($_name) . '" value="' . smarty_function_escape_special_chars($_year) . '" size="4" maxlength="4"' . $_extra .
                 $extra_attrs . ' />';
         } else {
-            $_html_years = '<select name="' . $_name . '"';
+            $_html_years = '<select name="' . smarty_function_escape_special_chars($_name) . '"';
             if ($year_id !== null || $all_id !== null) {
                 $_html_years .= ' id="' . smarty_function_escape_special_chars(
                         $year_id !== null ?
@@ -275,7 +279,7 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
             }
             $_html_years .= $_extra . $extra_attrs . '>' . $option_separator;
             if (isset($year_empty) || isset($all_empty)) {
-                $_html_years .= '<option value="">' . (isset($year_empty) ? $year_empty : $all_empty) . '</option>' .
+                $_html_years .= '<option value="">' . smarty_function_escape_special_chars(isset($year_empty) ? $year_empty : $all_empty) . '</option>' .
                                 $option_separator;
             }
             $op = $start_year > $end_year ? -1 : 1;
@@ -296,7 +300,7 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
         if ($month_extra) {
             $_extra .= ' ' . $month_extra;
         }
-        $_html_months = '<select name="' . $_name . '"';
+        $_html_months = '<select name="' . smarty_function_escape_special_chars($_name) . '"';
         if ($month_id !== null || $all_id !== null) {
             $_html_months .= ' id="' . smarty_function_escape_special_chars(
                     $month_id !== null ?
@@ -310,16 +314,16 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
         }
         $_html_months .= $_extra . $extra_attrs . '>' . $option_separator;
         if (isset($month_empty) || isset($all_empty)) {
-            $_html_months .= '<option value="">' . (isset($month_empty) ? $month_empty : $all_empty) . '</option>' .
+            $_html_months .= '<option value="">' . smarty_function_escape_special_chars(isset($month_empty) ? $month_empty : $all_empty) . '</option>' .
                              $option_separator;
         }
         for ($i = 1; $i <= 12; $i++) {
             $_val = sprintf('%02d', $i);
             $_text = isset($month_names) ? smarty_function_escape_special_chars($month_names[ $i ]) :
-                ($month_format === '%m' ? $_val : strftime($month_format, $_month_timestamps[ $i ]));
-            $_value = $month_value_format === '%m' ? $_val : strftime($month_value_format, $_month_timestamps[ $i ]);
-            $_html_months .= '<option value="' . $_value . '"' . ($_val == $_month ? ' selected="selected"' : '') .
-                             '>' . $_text . '</option>' . $option_separator;
+                ($month_format === '%m' ? $_val : @strftime($month_format, $_month_timestamps[ $i ]));
+            $_value = $month_value_format === '%m' ? $_val : @strftime($month_value_format, $_month_timestamps[ $i ]);
+            $_html_months .= '<option value="' . smarty_function_escape_special_chars($_value) . '"' . ($_val == $_month ? ' selected="selected"' : '') .
+                             '>' . smarty_function_escape_special_chars($_text) . '</option>' . $option_separator;
         }
         $_html_months .= '</select>';
     }
@@ -333,7 +337,7 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
         if ($day_extra) {
             $_extra .= ' ' . $day_extra;
         }
-        $_html_days = '<select name="' . $_name . '"';
+        $_html_days = '<select name="' . smarty_function_escape_special_chars($_name) . '"';
         if ($day_id !== null || $all_id !== null) {
             $_html_days .= ' id="' .
                            smarty_function_escape_special_chars(
@@ -346,15 +350,15 @@ function smarty_function_html_select_date($params, Smarty_Internal_Template $tem
         }
         $_html_days .= $_extra . $extra_attrs . '>' . $option_separator;
         if (isset($day_empty) || isset($all_empty)) {
-            $_html_days .= '<option value="">' . (isset($day_empty) ? $day_empty : $all_empty) . '</option>' .
+            $_html_days .= '<option value="">' . smarty_function_escape_special_chars(isset($day_empty) ? $day_empty : $all_empty) . '</option>' .
                            $option_separator;
         }
         for ($i = 1; $i <= 31; $i++) {
             $_val = sprintf('%02d', $i);
             $_text = $day_format === '%02d' ? $_val : sprintf($day_format, $i);
             $_value = $day_value_format === '%02d' ? $_val : sprintf($day_value_format, $i);
-            $_html_days .= '<option value="' . $_value . '"' . ($_val == $_day ? ' selected="selected"' : '') . '>' .
-                           $_text . '</option>' . $option_separator;
+            $_html_days .= '<option value="' . smarty_function_escape_special_chars($_value) . '"' . ($_val == $_day ? ' selected="selected"' : '') . '>' .
+                           smarty_function_escape_special_chars($_text) . '</option>' . $option_separator;
         }
         $_html_days .= '</select>';
     }

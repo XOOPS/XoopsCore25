@@ -22,7 +22,7 @@ class RegisteredDomain
      *
      * @param PublicSuffixList|null $psl PublicSuffixList object, or null to use defaults
      */
-    public function __construct(PublicSuffixList $psl = null)
+    public function __construct(?PublicSuffixList $psl = null)
     {
         if (null === $psl) {
             $psl = new PublicSuffixList();

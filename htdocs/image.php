@@ -216,7 +216,9 @@ function imageCreateCorners($sourceImage, $radii)
     imagecopyresampled($destinationImage, $workingImage, 0, 0, 0, 0, $imageWidth, $imageHeight, $workingWidth, $workingHeight);
 
     // imagedestroy($sourceImage);
-    imagedestroy($workingImage);
+    if (PHP_VERSION_ID < 80000) { // a no-op from PHP 8.0, deprecated in 8.5
+        imagedestroy($workingImage);
+    }
 
     return $destinationImage;
 }
@@ -691,8 +693,10 @@ ob_end_clean();
 $imageCreatedTime = time();
 
 // Clean up the memory
-imagedestroy($sourceImage);
-imagedestroy($destination_image);
+if (PHP_VERSION_ID < 80000) { // a no-op from PHP 8.0, deprecated in 8.5
+    imagedestroy($sourceImage);
+    imagedestroy($destination_image);
+}
 
 /*
  * Write the just edited image into the Xoops cache

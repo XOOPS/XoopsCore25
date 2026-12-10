@@ -1,0 +1,4 @@
+25c25
+<     public function __construct(PublicSuffixList $psl = null)
+---
+>     public function __construct(?PublicSuffixList $psl = null)

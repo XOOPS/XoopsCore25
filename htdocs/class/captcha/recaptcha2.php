@@ -79,7 +79,9 @@ class XoopsCaptchaRecaptcha2 extends XoopsCaptchaMethod
                 $usedCurl = true;
                 $recaptchaCheck = json_decode($curlReturn, true);
             }
-            curl_close($curlHandle);
+            if (PHP_VERSION_ID < 80000) { // a no-op from PHP 8.0, deprecated in 8.5
+                curl_close($curlHandle);
+            }
         }
         if (false === $usedCurl) {
             $recaptchaCheck = file_get_contents($recaptchaVerifyURL);

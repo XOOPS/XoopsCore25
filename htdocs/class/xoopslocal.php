@@ -69,7 +69,8 @@ class XoopsLocalAbstract
             }
         }
 
-        return utf8_encode($text);
+        // utf8_encode() is deprecated in PHP 8.2; before that it is kept, so nothing changes there.
+        return PHP_VERSION_ID < 80200 ? utf8_encode((string) $text) : mb_convert_encoding((string) $text, 'UTF-8', 'ISO-8859-1');
     }
 
     // Each local language should define its own equivalent utf8_decode
@@ -93,7 +94,8 @@ class XoopsLocalAbstract
             }
         }
 
-        return utf8_decode($text);
+        // utf8_decode() is deprecated in PHP 8.2; before that it is kept, so nothing changes there.
+        return PHP_VERSION_ID < 80200 ? utf8_decode((string) $text) : mb_convert_encoding((string) $text, 'ISO-8859-1', 'UTF-8');
     }
 
     /**
@@ -142,7 +144,7 @@ class XoopsLocalAbstract
 
         // Try to use utf8_encode if target encoding is 'utf-8'
         if ('utf-8' === $to) {
-            $convertedText = utf8_encode($text);
+            $convertedText = PHP_VERSION_ID < 80200 ? utf8_encode((string) $text) : mb_convert_encoding((string) $text, 'UTF-8', 'ISO-8859-1');
             if (false !== $convertedText) {
                 return $convertedText;
             }

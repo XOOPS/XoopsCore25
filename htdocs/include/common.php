@@ -202,14 +202,9 @@ if ($xoopsConfig['use_ssl'] && isset($_POST[$xoopsConfig['sslpost_name']]) && $_
     session_cache_expire($xoopsConfig['session_expire']);
     @ini_set('session.gc_maxlifetime', $xoopsConfig['session_expire'] * 60);
 }
-session_set_save_handler(
-    array($sess_handler, 'open'),
-    array($sess_handler, 'close'),
-    array($sess_handler, 'read'),
-    array($sess_handler, 'write'),
-    array($sess_handler, 'destroy'),
-    array($sess_handler, 'gc')
-);
+// The handler object, not six callbacks (deprecated in PHP 8.4). No shutdown
+// function: the session is written at the end of the request, as before.
+session_set_save_handler($sess_handler, false);
 
 if (function_exists('session_status')) {
     if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -291,7 +286,7 @@ if (!empty($_SESSION['xoopsUserId'])) {
                 $xoopsDB->queryF($sql);
             } catch (Exception $e) {
                 throw new \RuntimeException(
-                    \sprintf(_DB_QUERY_ERROR, $sql) . $db->error(), E_USER_ERROR
+                    \sprintf(_DB_QUERY_ERROR, $sql) . $xoopsDB->error(), E_USER_ERROR
                 );
             }
         }

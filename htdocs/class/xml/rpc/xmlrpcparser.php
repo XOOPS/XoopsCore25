@@ -367,7 +367,7 @@ class RpcBooleanHandler extends XmlTagHandler
      */
     public function handleCharacterData($parser, &$data)
     {
-        $data = (boolean)$data;
+        $data = (bool)$data;
         $parser->setTempValue($data);
     }
 }

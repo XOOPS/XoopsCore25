@@ -917,7 +917,7 @@ class XoopsModuleHandler extends XoopsObjectHandler
      * @param  boolean         $id_as_key Use the ID as key into the array
      * @return array
      */
-    public function getObjects(CriteriaElement $criteria = null, $id_as_key = false)
+    public function getObjects(?CriteriaElement $criteria = null, $id_as_key = false)
     {
         $ret   = array();
         $limit = $start = 0;
@@ -953,7 +953,7 @@ class XoopsModuleHandler extends XoopsObjectHandler
      * @param  CriteriaElement|CriteriaCompo $criteria {@link CriteriaElement}
      * @return int
      */
-    public function getCount(CriteriaElement $criteria = null)
+    public function getCount(?CriteriaElement $criteria = null)
     {
         $sql = 'SELECT COUNT(*) FROM ' . $this->db->prefix('modules');
         if (isset($criteria) && \method_exists($criteria, 'renderWhere')) {
@@ -976,7 +976,7 @@ class XoopsModuleHandler extends XoopsObjectHandler
      *                                         if false, array keys will be module id
      * @return array
      */
-    public function getList(CriteriaElement $criteria = null, $dirname_as_key = false)
+    public function getList(?CriteriaElement $criteria = null, $dirname_as_key = false)
     {
         $ret     = array();
         $modules = $this->getObjects($criteria, true);

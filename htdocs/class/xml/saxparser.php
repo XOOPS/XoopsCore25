@@ -29,6 +29,9 @@ class SaxParser
     /* Xml Source Input */
     public $xmlInput;
 
+    /* Input passed to the constructor */
+    public $input;
+
     public $errors = array();
 
     /****************************************************************************
@@ -43,17 +46,16 @@ class SaxParser
     {
         $this->level  = 0;
         $this->parser = xml_parser_create('UTF-8');
-        xml_set_object($this->parser, $this);
         $this->input = $input;
         $this->setCaseFolding(false);
         $this->useUtfEncoding();
-        xml_set_element_handler($this->parser, 'handleBeginElement', 'handleEndElement');
-        xml_set_character_data_handler($this->parser, 'handleCharacterData');
-        xml_set_processing_instruction_handler($this->parser, 'handleProcessingInstruction');
-        xml_set_default_handler($this->parser, 'handleDefault');
-        xml_set_unparsed_entity_decl_handler($this->parser, 'handleUnparsedEntityDecl');
-        xml_set_notation_decl_handler($this->parser, 'handleNotationDecl');
-        xml_set_external_entity_ref_handler($this->parser, 'handleExternalEntityRef');
+        xml_set_element_handler($this->parser, array($this, 'handleBeginElement'), array($this, 'handleEndElement'));
+        xml_set_character_data_handler($this->parser, array($this, 'handleCharacterData'));
+        xml_set_processing_instruction_handler($this->parser, array($this, 'handleProcessingInstruction'));
+        xml_set_default_handler($this->parser, array($this, 'handleDefault'));
+        xml_set_unparsed_entity_decl_handler($this->parser, array($this, 'handleUnparsedEntityDecl'));
+        xml_set_notation_decl_handler($this->parser, array($this, 'handleNotationDecl'));
+        xml_set_external_entity_ref_handler($this->parser, array($this, 'handleExternalEntityRef'));
     }
 
     /*---------------------------------------------------------------------------
@@ -166,7 +168,9 @@ class SaxParser
      ****************************************************************************/
     public function free()
     {
-        xml_parser_free($this->parser);
+        if (PHP_VERSION_ID < 80000) { // a no-op from PHP 8.0, deprecated in 8.5
+            xml_parser_free($this->parser);
+        }
     }
 
     /****************************************************************************

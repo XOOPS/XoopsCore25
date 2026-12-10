@@ -20,6 +20,13 @@ use Xmf\Request;
 
 include __DIR__ . '/mainfile.php';
 
+// The current language's stylesheet, if it has one (the templates cannot look for it in Smarty 4)
+$language_stylesheet_url = '';
+$language                = basename((string) $xoopsConfig['language']);
+if (preg_match('/^[A-Za-z0-9_-]+$/', $language) && file_exists(XOOPS_ROOT_PATH . '/language/' . $language . '/style.css')) {
+    $language_stylesheet_url = XOOPS_URL . '/language/' . $language . '/style.css';
+}
+
 // Get Action type
 $op = Request::getCmd('op', 'list');
 
@@ -39,6 +46,7 @@ switch ($op) {
         require_once $GLOBALS['xoops']->path('class/template.php');
         $xoopsTpl = new XoopsTpl();
         $xoopsTpl->assign('lang_imgmanager', _IMGMANAGER);
+        $xoopsTpl->assign('language_stylesheet_url', $language_stylesheet_url);
         $xoopsTpl->assign('sitename', htmlspecialchars($xoopsConfig['sitename'], ENT_QUOTES | ENT_HTML5));
         $target = htmlspecialchars($target, ENT_QUOTES | ENT_HTML5);
         $xoopsTpl->assign('target', $target);
@@ -172,6 +180,7 @@ switch ($op) {
         $xoopsTpl = new XoopsTpl();
         $xoopsTpl->assign('show_cat', $imgcat_id);
         $xoopsTpl->assign('lang_imgmanager', _IMGMANAGER);
+        $xoopsTpl->assign('language_stylesheet_url', $language_stylesheet_url);
         $xoopsTpl->assign('sitename', htmlspecialchars($xoopsConfig['sitename'], ENT_QUOTES | ENT_HTML5));
         $xoopsTpl->assign('target', htmlspecialchars($target, ENT_QUOTES | ENT_HTML5));
         $xoopsTpl->assign('imgcat_maxsize', $imgcat->getVar('imgcat_maxsize'));

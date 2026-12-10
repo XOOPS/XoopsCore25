@@ -1,0 +1,8 @@
+83c83
+<         int $expiresAfter = null,
+---
+>         ?int $expiresAfter = null,
+85c85
+<         string $defaultAlg = null
+---
+>         ?string $defaultAlg = null
