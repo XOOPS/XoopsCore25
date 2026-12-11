@@ -5,7 +5,18 @@ This documentation provides guidelines and standard procedures regarding maintai
 
 ## Supported Versions
 
-By default, only the latest version built from branch `master` (or `main`) is supported with security updates.
+| Version  | Status            | Bug fixes until | Security fixes until |
+|----------|-------------------|-----------------|----------------------|
+| 2.7.x    | Current           | Supported       | Supported            |
+| 2.5.11.x | Long-term release | 2027-05-15      | 2028-05-15           |
+| < 2.5.11 | Not supported     | Ended           | Ended                |
+
+When a new release line ships, the previous line receives bug fixes for 12 months.
+A long-term release also receives security fixes, and fixes needed to run on
+supported PHP versions, for 24 months after the new line ships.
+
+Only the latest release in each line is supported. Please upgrade to it before
+reporting an issue.
 
 ## Reporting a Vulnerability
 
