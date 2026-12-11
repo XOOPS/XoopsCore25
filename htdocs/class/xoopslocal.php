@@ -102,9 +102,11 @@ class XoopsLocalAbstract
         // Like utf8_decode(), turn a character outside Latin-1 into '?'. Native mbstring
         // does that itself; the mbstring polyfill would drop the character instead.
         // Byte mode, so malformed input cannot make it fail: ASCII and well-formed
-        // U+0080..U+00FF pairs are kept, any other sequence or stray byte becomes '?'.
+        // U+0080..U+00FF pairs are kept. Any other sequence becomes one '?', grouped as
+        // utf8_decode() groups it: a lead byte takes the following bytes up to its length
+        // until a byte that could start a character (ASCII or C2..F4).
         if (!extension_loaded('mbstring')) {
-            $text = preg_replace('/[\xC2\xC3][\x80-\xBF](*SKIP)(*FAIL)|[\xC4-\xDF][\x80-\xBF]|[\xE0-\xEF][\x80-\xBF]{2}|[\xF0-\xF4][\x80-\xBF]{3}|[\x80-\xFF]/', '?', $text) ?? $text;
+            $text = preg_replace('/[\xC2\xC3][\x80-\xBF](*SKIP)(*FAIL)|[\xC2-\xDF][\x80-\xC1\xF5-\xFF]?|[\xE0-\xEF][\x80-\xC1\xF5-\xFF]{0,2}|[\xF0-\xF4][\x80-\xC1\xF5-\xFF]{0,3}|[\x80-\xC1\xF5-\xFF]/', '?', $text) ?? $text;
         }
 
         return mb_convert_encoding($text, 'ISO-8859-1', 'UTF-8');
