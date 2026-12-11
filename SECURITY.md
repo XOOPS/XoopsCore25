@@ -5,18 +5,29 @@ This documentation provides guidelines and standard procedures regarding maintai
 
 ## Supported Versions
 
-By default, only the latest version built from branch `master` (or `main`) is supported with security updates.
+| Version  | Status            | Bug fixes until | Security fixes until |
+|----------|-------------------|-----------------|----------------------|
+| 2.7.x    | Current           | Supported       | Supported            |
+| 2.5.11.x | Long-term release | 2027-05-15      | 2028-05-15           |
+| < 2.5.11 | Not supported     | Ended           | Ended                |
+
+When a new release line ships, the previous line receives bug fixes for 12 months.
+A long-term release also receives security fixes, and fixes needed to run on
+supported PHP versions, for 24 months after the new line ships.
+
+Only the latest release in each line is supported. Please upgrade to it before
+reporting an issue.
 
 ## Reporting a Vulnerability
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-Instead, please report (suspected) security vulnerabilities to
-**[security@xoops.org](mailto:security@xoops.org)**. You will receive a response from
+Instead, please report (suspected) security vulnerabilities privately through
+**[GitHub Security Advisories](https://github.com/XOOPS/XoopsCore25/security/advisories/new)**. You will receive a response from
 us within 48 hours. If the issue is confirmed, we will release a patch as soon
 as possible depending on complexity, and you'll receive a credit in our changelog.
 
-Please use a descriptive subject line for your report email. After the initial
+Please use a descriptive title for your report. After the initial
 reply to your report, the security team will endeavor to keep you informed of
 the progress being made towards a fix and announcement.
 
