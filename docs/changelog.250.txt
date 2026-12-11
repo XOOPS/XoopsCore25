@@ -1,9 +1,15 @@
 XOOPS 2.5.x Changelog (Language changes: see: /docs/lang_diff.txt)
 
 ===================================
-2.5.11.5 NOT RELEASED
+2.5.11.5 Security        2026/12/11
 ===================================
 
+* security: tighten moving private messages to the Saved folder (modules/pm/viewpmsg.php)
+  - a message is moved from the inbox only for its recipient, and from the outbox only for its sender; before, any signed-in user could move other users' messages by posting their numbers
+  - a message number that does not exist is skipped when deleting, saving or unsaving messages, and a malformed bulk-delete confirmation deletes nothing, instead of stopping the page with an error on PHP 8
+  - the same check XOOPS 2.7 has had since 2.7.1
+* security: the page that shows a private message is never page-cached (modules/pm/readpmsg.php)
+  - the page cache is shared by all members of the same groups, so with a cache time set for the Private Messaging module, a member opening readpmsg.php?start=N could be shown the message another member of the same groups had opened at that address
 * compat: XOOPS 2.5.11 runs without deprecation notices on PHP 7.4 to 8.5 (a site with debug mode on showed many on PHP 8.2 and later)
   - explicit nullable parameter types in the kernel, class/model, Criteria, authentication, findusers and the System, Profile and PM modules (PHP 8.4)
   - the session handler implements SessionHandlerInterface and is registered as an object (kernel/session.php, include/common.php; PHP 8.4)
