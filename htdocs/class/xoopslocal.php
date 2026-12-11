@@ -95,7 +95,19 @@ class XoopsLocalAbstract
         }
 
         // utf8_decode() is deprecated in PHP 8.2; before that it is kept, so nothing changes there.
-        return PHP_VERSION_ID < 80200 ? utf8_decode((string) $text) : mb_convert_encoding((string) $text, 'ISO-8859-1', 'UTF-8');
+        if (PHP_VERSION_ID < 80200) {
+            return utf8_decode((string) $text);
+        }
+        $text = (string) $text;
+        // Like utf8_decode(), turn a character outside Latin-1 into '?'. Native mbstring
+        // does that itself; the mbstring polyfill would drop the character instead.
+        // Byte mode, so malformed input cannot make it fail: ASCII and well-formed
+        // U+0080..U+00FF pairs are kept, any other sequence or stray byte becomes '?'.
+        if (!extension_loaded('mbstring')) {
+            $text = preg_replace('/[\xC2\xC3][\x80-\xBF](*SKIP)(*FAIL)|[\xC4-\xDF][\x80-\xBF]|[\xE0-\xEF][\x80-\xBF]{2}|[\xF0-\xF4][\x80-\xBF]{3}|[\x80-\xFF]/', '?', $text) ?? $text;
+        }
+
+        return mb_convert_encoding($text, 'ISO-8859-1', 'UTF-8');
     }
 
     /**

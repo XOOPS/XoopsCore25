@@ -752,9 +752,10 @@ function xoops_getbanner()
 /**
  * The session name and id to append to a URL, as the SID constant gave them
  *
- * Empty when the browser sent the session cookie, or when sessions use cookies
- * only (the PHP default). PHP 8.4 deprecates the SID constant; there the same
- * value is computed.
+ * Empty when sessions use cookies only (the PHP default), or when cookies are on
+ * and the browser sent the session cookie. session.use_trans_sid does not change
+ * SID; it only controls PHP's own URL rewriting. PHP 8.4 deprecates the SID
+ * constant; there the same value is computed.
  *
  * @return string "name=id" or ''
  */
@@ -763,7 +764,8 @@ function xoops_getSessionIdForUrl()
     if (PHP_VERSION_ID < 80400) {
         return defined('SID') ? (string) SID : '';
     }
-    if (session_status() !== PHP_SESSION_ACTIVE || ini_get('session.use_only_cookies') || isset($_COOKIE[session_name()])) {
+    if (session_status() !== PHP_SESSION_ACTIVE || ini_get('session.use_only_cookies')
+        || (ini_get('session.use_cookies') && isset($_COOKIE[session_name()]))) {
         return '';
     }
 
