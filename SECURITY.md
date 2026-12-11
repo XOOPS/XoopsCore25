@@ -11,12 +11,12 @@ By default, only the latest version built from branch `master` (or `main`) is su
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-Instead, please report (suspected) security vulnerabilities to
-**[security@xoops.org](mailto:security@xoops.org)**. You will receive a response from
+Instead, please report (suspected) security vulnerabilities privately through
+**[GitHub Security Advisories](https://github.com/XOOPS/XoopsCore25/security/advisories/new)**. You will receive a response from
 us within 48 hours. If the issue is confirmed, we will release a patch as soon
 as possible depending on complexity, and you'll receive a credit in our changelog.
 
-Please use a descriptive subject line for your report email. After the initial
+Please use a descriptive title for your report. After the initial
 reply to your report, the security team will endeavor to keep you informed of
 the progress being made towards a fix and announcement.
 
