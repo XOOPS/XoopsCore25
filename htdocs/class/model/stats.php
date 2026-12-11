@@ -33,7 +33,7 @@ class XoopsModelStats extends XoopsModelAbstract
      * @param  CriteriaElement|CriteriaCompo $criteria {@link CriteriaElement} to match
      * @return int|array    count of objects
      */
-    public function getCount(CriteriaElement $criteria = null)
+    public function getCount(?CriteriaElement $criteria = null)
     {
         $field   = '';
         $groupby = false;
@@ -58,7 +58,8 @@ class XoopsModelStats extends XoopsModelAbstract
             return (int) $count;
         } else {
             $ret = array();
-            while (false !== (list($id, $count) = $this->handler->db->fetchRow($result))) {
+            while (false !== ($fetched = $this->handler->db->fetchRow($result))) {
+                list($id, $count) = $fetched;
                 $ret[$id] = (int) $count;
             }
 
@@ -72,7 +73,7 @@ class XoopsModelStats extends XoopsModelAbstract
      * @param  CriteriaElement|CriteriaCompo  $criteria {@link CriteriaElement} to match
      * @return array  of counts
      */
-    public function getCounts(CriteriaElement $criteria = null)
+    public function getCounts(?CriteriaElement $criteria = null)
     {
         $ret         = array();
         $sql_where   = '';
@@ -92,7 +93,8 @@ class XoopsModelStats extends XoopsModelAbstract
         if (!$this->handler->db->isResultSet($result)) {
             return $ret;
         }
-        while (false !== (list($id, $count) = $this->handler->db->fetchRow($result))) {
+        while (false !== ($fetched = $this->handler->db->fetchRow($result))) {
+            list($id, $count) = $fetched;
             $ret[$id] = (int) $count;
         }
 

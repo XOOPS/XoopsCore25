@@ -347,7 +347,7 @@ class XoopsModelWrite extends XoopsModelAbstract
      * @param  bool   $asObject delete in object way: instantiate all objects and delete one by one
      * @return bool|int
      */
-    public function deleteAll(CriteriaElement $criteria = null, $force = true, $asObject = false)
+    public function deleteAll(?CriteriaElement $criteria = null, $force = true, $asObject = false)
     {
         if ($asObject) {
             $objects = $this->handler->getAll($criteria);
@@ -384,7 +384,7 @@ class XoopsModelWrite extends XoopsModelAbstract
      * @param  bool   $force      force to query
      * @return bool
      */
-    public function updateAll($fieldname, $fieldvalue, CriteriaElement $criteria = null, $force = false)
+    public function updateAll($fieldname, $fieldvalue, ?CriteriaElement $criteria = null, $force = false)
     {
         $set_clause = "`{$fieldname}` = ";
         if (is_numeric($fieldvalue)) {

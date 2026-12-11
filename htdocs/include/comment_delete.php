@@ -70,11 +70,14 @@ if ('system' === $xoopsModule->getVar('dirname')) {
                 $comment_confirm_extra[$extra_param] = ${$extra_param};
             } elseif (isset($_GET[$extra_param])) {
                 //                $redirect_page .= $extra_param . '=' . $_GET[$extra_param] . '&amp;';
-                $redirect_page .= $extra_param . '=' . filter_input(INPUT_GET, $extra_param, FILTER_SANITIZE_STRING) . '&amp;';
+                // As the FILTER_SANITIZE_STRING filter (deprecated in PHP 8.1) did: tags stripped, quotes encoded;
+                // angle brackets that are not part of a tag are encoded as well.
+                $extra_value = is_scalar($_GET[$extra_param]) ? str_replace(array('"', "'", '<', '>'), array('&#34;', '&#39;', '&#60;', '&#62;'), strip_tags((string) $_GET[$extra_param])) : '';
+                $redirect_page .= $extra_param . '=' . $extra_value . '&amp;';
 
                 // for the confirmation page
                 //                $comment_confirm_extra[$extra_param] = $_GET[$extra_param];
-                $comment_confirm_extra[$extra_param] = filter_input(INPUT_GET, $extra_param, FILTER_SANITIZE_STRING);
+                $comment_confirm_extra[$extra_param] = $extra_value;
             }
         }
     }

@@ -1,0 +1,8 @@
+55c55
+<     public static function parseKeySet(array $jwks, string $defaultAlg = null): array
+---
+>     public static function parseKeySet(array $jwks, ?string $defaultAlg = null): array
+96c96
+<     public static function parseKey(array $jwk, string $defaultAlg = null): ?Key
+---
+>     public static function parseKey(array $jwk, ?string $defaultAlg = null): ?Key

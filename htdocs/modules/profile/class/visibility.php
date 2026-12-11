@@ -68,7 +68,8 @@ class ProfileVisibilityHandler extends XoopsPersistableObjectHandler
         $field_ids = array();
         $result = $this->db->query($sql);
         if ($this->db->isResultSet($result)) {
-            while (false !== (list($field_id) = $this->db->fetchRow($result))) {
+            while (false !== ($fetched = $this->db->fetchRow($result))) {
+                list($field_id) = $fetched;
                 $field_ids[] = $field_id;
             }
         }
@@ -83,7 +84,7 @@ class ProfileVisibilityHandler extends XoopsPersistableObjectHandler
      *
      * @return array of row arrays, indexed by field_id
      */
-    public function getAllByFieldId(CriteriaElement $criteria = null)
+    public function getAllByFieldId(?CriteriaElement $criteria = null)
     {
         $rawRows = parent::getAll($criteria, null, false, false);
 

@@ -84,7 +84,9 @@ class XoopsHttpGet
                 $response = false;
             }
         }
-        curl_close($curlHandle);
+        if (PHP_VERSION_ID < 80000) { // a no-op from PHP 8.0, deprecated in 8.5
+            curl_close($curlHandle);
+        }
         return $response;
     }
 

@@ -58,7 +58,8 @@ function update_system_v211($module)
         );
 }
     $tplids = array();
-    while (false !== (list($tplid) = $xoopsDB->fetchRow($result))) {
+    while (false !== ($fetched = $xoopsDB->fetchRow($result))) {
+        list($tplid) = $fetched;
         $tplids[] = $tplid;
     }
     if (count($tplids) > 0) {

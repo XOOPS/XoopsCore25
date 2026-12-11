@@ -1,9 +1,18 @@
-COMPOSER='composer.dist.json' composer update --prefer-dist --no-dev -a
-# remove unneeded fluff from wideimage
-rm -r vendor/smottt/wideimage/demo
-rm -r vendor/smottt/wideimage/test
-rm -r vendor/kint-php/kint/build
-# apply patches
-patch -N vendor/symfony/yaml/Inline.php patches/Inline.php.patch
+COMPOSER='composer.dist.json' composer update --prefer-dist --no-dev -a || exit 1
+# remove unneeded fluff: wideimage demo and tests, the kint build, and repository files of the packages
+rm -rf vendor/smottt/wideimage/demo vendor/smottt/wideimage/test vendor/kint-php/kint/build
+find vendor -type d -name .github -prune -exec rm -rf {} +
+# apply a patch unless it is already applied; stop if it does not apply
+apply_patch() {
+    patch -s -f -R --dry-run "$1" "$2" > /dev/null 2>&1 && return 0
+    patch -s -N "$1" "$2" || { echo "build: $2 does not apply to $1" >&2; exit 1; }
+}
+apply_patch vendor/symfony/yaml/Inline.php patches/Inline.php.patch
+# php-jwt 6.10.0 and geekwright/regdom 1.0.9 are the last releases for PHP 7.4:
+# explicit nullable parameters for PHP 8.4+
+apply_patch vendor/firebase/php-jwt/src/JWT.php patches/JWT.php.patch
+apply_patch vendor/firebase/php-jwt/src/JWK.php patches/JWK.php.patch
+apply_patch vendor/firebase/php-jwt/src/CachedKeySet.php patches/CachedKeySet.php.patch
+apply_patch vendor/geekwright/regdom/src/RegisteredDomain.php patches/RegisteredDomain.php.patch
 # freshen public suffix list
 vendor/bin/reloadpsl

@@ -445,8 +445,9 @@ class xos_opal_Theme
             $this->template->cache_lifetime = $this->contentCacheLifetime;
             $uri                            = str_replace(XOOPS_URL, '', $_SERVER['REQUEST_URI']);
             // Clean uri by removing session id
-            if (defined('SID') && SID && strpos($uri, SID)) {
-                $uri = preg_replace("/([\?&])(" . SID . "$|" . SID . '&)/', "\\1", $uri);
+            $sid = xoops_getSessionIdForUrl();
+            if ($sid !== '' && strpos($uri, $sid)) {
+                $uri = preg_replace('/([?&])(' . preg_quote($sid, '/') . '$|' . preg_quote($sid, '/') . '&)/', '\\1', $uri);
             }
             $this->contentCacheId = $this->generateCacheId('page_' . substr(md5($uri), 0, 8));
             if ($this->template->isCached($template, $this->contentCacheId)) {

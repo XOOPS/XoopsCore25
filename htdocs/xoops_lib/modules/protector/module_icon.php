@@ -49,7 +49,9 @@ if ($draw_dirname && function_exists('imagecreatefrompng') && function_exists('i
     $px    = (92 - 6 * strlen($mydirname)) / 2;
     imagestring($im, 3, $px, 34, $mydirname, $color);
     imagepng($im);
-    imagedestroy($im);
+    if (PHP_VERSION_ID < 80000) { // a no-op from PHP 8.0, deprecated in 8.5
+        imagedestroy($im);
+    }
 } else {
     readfile($icon_fullpath);
 }

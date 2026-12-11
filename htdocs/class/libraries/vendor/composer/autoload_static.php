@@ -7,18 +7,18 @@ namespace Composer\Autoload;
 class ComposerStaticInit6352cb8ef79af2c7649e83bf921c4678
 {
     public static $files = array (
+        '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
         '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
-        '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
         '3917c79c5052b270641b5a200963dbc2' => __DIR__ . '/..' . '/kint-php/kint/init.php',
         'de2dd2b3c16f4ba958f0437e8840a923' => __DIR__ . '/..' . '/boenrobot/money_format_polyfill/src/money_format.php',
-        'e40631d46120a9c38ea139981f8dab26' => __DIR__ . '/..' . '/ircmaxell/password-compat/lib/password.php',
         'def43f6c87e4f8dfd0c9e1b1bab14fe8' => __DIR__ . '/..' . '/symfony/polyfill-iconv/bootstrap.php',
     );
 
     public static $prefixLengthsPsr4 = array (
         'X' =>
         array (
+            'Xoops\\RegDom\\' => 13,
             'Xmf\\' => 4,
         ),
         'W' =>
@@ -47,6 +47,10 @@ class ComposerStaticInit6352cb8ef79af2c7649e83bf921c4678
     );
 
     public static $prefixDirsPsr4 = array (
+        'Xoops\\RegDom\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/xoops/regdom/src',
+        ),
         'Xmf\\' =>
         array (
             0 => __DIR__ . '/..' . '/xoops/xmf/src',
@@ -200,10 +204,12 @@ class ComposerStaticInit6352cb8ef79af2c7649e83bf921c4678
         'Kint\\Value\\FixedWidthValue' => __DIR__ . '/..' . '/kint-php/kint/src/Value/FixedWidthValue.php',
         'Kint\\Value\\FunctionValue' => __DIR__ . '/..' . '/kint-php/kint/src/Value/FunctionValue.php',
         'Kint\\Value\\InstanceValue' => __DIR__ . '/..' . '/kint-php/kint/src/Value/InstanceValue.php',
+        'Kint\\Value\\LazyInstanceValue' => __DIR__ . '/..' . '/kint-php/kint/src/Value/LazyInstanceValue.php',
         'Kint\\Value\\MethodValue' => __DIR__ . '/..' . '/kint-php/kint/src/Value/MethodValue.php',
         'Kint\\Value\\MicrotimeValue' => __DIR__ . '/..' . '/kint-php/kint/src/Value/MicrotimeValue.php',
         'Kint\\Value\\ParameterBag' => __DIR__ . '/..' . '/kint-php/kint/src/Value/ParameterBag.php',
         'Kint\\Value\\ParameterHoldingTrait' => __DIR__ . '/..' . '/kint-php/kint/src/Value/ParameterHoldingTrait.php',
+        'Kint\\Value\\ProxyInstanceValue' => __DIR__ . '/..' . '/kint-php/kint/src/Value/ProxyInstanceValue.php',
         'Kint\\Value\\Representation\\AbstractRepresentation' => __DIR__ . '/..' . '/kint-php/kint/src/Value/Representation/AbstractRepresentation.php',
         'Kint\\Value\\Representation\\BinaryRepresentation' => __DIR__ . '/..' . '/kint-php/kint/src/Value/Representation/BinaryRepresentation.php',
         'Kint\\Value\\Representation\\CallableDefinitionRepresentation' => __DIR__ . '/..' . '/kint-php/kint/src/Value/Representation/CallableDefinitionRepresentation.php',
@@ -229,7 +235,6 @@ class ComposerStaticInit6352cb8ef79af2c7649e83bf921c4678
         'Kint\\Value\\UnknownValue' => __DIR__ . '/..' . '/kint-php/kint/src/Value/UnknownValue.php',
         'Kint\\Value\\VirtualValue' => __DIR__ . '/..' . '/kint-php/kint/src/Value/VirtualValue.php',
         'Smarty' => __DIR__ . '/..' . '/smarty/smarty/libs/Smarty.class.php',
-        'SmartyBC' => __DIR__ . '/..' . '/smarty/smarty/libs/SmartyBC.class.php',
         'SmartyCompilerException' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smartycompilerexception.php',
         'SmartyException' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smartyexception.php',
         'Smarty_Autoloader' => __DIR__ . '/..' . '/smarty/smarty/libs/Autoloader.php',
@@ -269,7 +274,6 @@ class ComposerStaticInit6352cb8ef79af2c7649e83bf921c4678
         'Smarty_Internal_Compile_If' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_if.php',
         'Smarty_Internal_Compile_Ifclose' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_if.php',
         'Smarty_Internal_Compile_Include' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_include.php',
-        'Smarty_Internal_Compile_Include_Php' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_include_php.php',
         'Smarty_Internal_Compile_Insert' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_insert.php',
         'Smarty_Internal_Compile_Ldelim' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_ldelim.php',
         'Smarty_Internal_Compile_Make_Nocache' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_make_nocache.php',
@@ -282,7 +286,6 @@ class ComposerStaticInit6352cb8ef79af2c7649e83bf921c4678
         'Smarty_Internal_Compile_Private_Modifier' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_private_modifier.php',
         'Smarty_Internal_Compile_Private_Object_Block_Function' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_private_object_block_function.php',
         'Smarty_Internal_Compile_Private_Object_Function' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_private_object_function.php',
-        'Smarty_Internal_Compile_Private_Php' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_private_php.php',
         'Smarty_Internal_Compile_Private_Print_Expression' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_private_print_expression.php',
         'Smarty_Internal_Compile_Private_Registered_Block' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_private_registered_block.php',
         'Smarty_Internal_Compile_Private_Registered_Function' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_compile_private_registered_function.php',
@@ -363,7 +366,6 @@ class ComposerStaticInit6352cb8ef79af2c7649e83bf921c4678
         'Smarty_Internal_Resource_Extends' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_resource_extends.php',
         'Smarty_Internal_Resource_File' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_resource_file.php',
         'Smarty_Internal_Resource_Php' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_resource_php.php',
-        'Smarty_Internal_Resource_Registered' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_resource_registered.php',
         'Smarty_Internal_Resource_Stream' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_resource_stream.php',
         'Smarty_Internal_Resource_String' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_resource_string.php',
         'Smarty_Internal_Runtime_CacheModify' => __DIR__ . '/..' . '/smarty/smarty/libs/sysplugins/smarty_internal_runtime_cachemodify.php',
@@ -508,6 +510,8 @@ class ComposerStaticInit6352cb8ef79af2c7649e83bf921c4678
         'Xmf\\Ulid' => __DIR__ . '/..' . '/xoops/xmf/src/Ulid.php',
         'Xmf\\Uuid' => __DIR__ . '/..' . '/xoops/xmf/src/Uuid.php',
         'Xmf\\Yaml' => __DIR__ . '/..' . '/xoops/xmf/src/Yaml.php',
+        'Xoops\\RegDom\\PublicSuffixList' => __DIR__ . '/..' . '/xoops/regdom/src/PublicSuffixList.php',
+        'Xoops\\RegDom\\RegisteredDomain' => __DIR__ . '/..' . '/xoops/regdom/src/RegisteredDomain.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

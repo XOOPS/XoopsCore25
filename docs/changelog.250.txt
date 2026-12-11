@@ -1,6 +1,40 @@
 XOOPS 2.5.x Changelog (Language changes: see: /docs/lang_diff.txt)
 
 ===================================
+2.5.11.5 NOT RELEASED
+===================================
+
+* compat: XOOPS 2.5.11 runs without deprecation notices on PHP 7.4 to 8.5 (a site with debug mode on showed many on PHP 8.2 and later)
+  - explicit nullable parameter types in the kernel, class/model, Criteria, authentication, findusers and the System, Profile and PM modules (PHP 8.4)
+  - the session handler implements SessionHandlerInterface and is registered as an object (kernel/session.php, include/common.php; PHP 8.4)
+  - the new xoops_getSessionIdForUrl() gives the value of the SID constant, which PHP 8.4 deprecates, computing it there (class/theme.php, include/functions.php)
+  - the SAX parser declares its input property (class/xml/saxparser.php; PHP 8.2)
+  - XoopsCache no longer uses null as an array key (class/cache/xoopscache.php; PHP 8.5)
+  - replaced or guarded deprecated functions: utf8_encode/utf8_decode (class/xoopslocal.php), gmstrftime (XML-RPC), FILTER_SANITIZE_STRING (include/comment_delete.php: tags stripped and quotes encoded as before, stray angle brackets now encoded too), xml_set_object (class/xml/saxparser.php), socket_set_timeout (class/snoopy.php), and curl_close, imagedestroy, xml_parser_free and openssl_pkey_free, which do nothing since PHP 8.0 (captcha, image.php, Protector, PHPMailer)
+  - canonical (bool)/(int) casts in the bundled PHPMailer and the XML-RPC parser (PHP 8.5), and SplObjectStorage calls in Protector's HTML Purifier (PHP 8.5)
+  - constructors no longer return a value (class/file/file.php, XoopsFormDhtmlTextArea, XoopsFormSelectUser; PHP 8.6)
+  - a failed configuration query in include/common.php reports the database error instead of stopping on an undefined variable
+  - list() no longer receives false at the end of a database result or for a row that does not exist (14 loops and 9 lookups in banners.php, pda.php, class/model, XoopsTree, the session handler, the Profile and System modules and Protector; PHP 8.5)
+* fix: PHP errors, warnings and notices that appeared on every PHP version
+  - the session handler no longer fails to save a session when a second request in the same second writes the same data (MySQL reports that row as unchanged, and the insert then hit the duplicate key: "Failed to write session data") (kernel/session.php)
+  - the image manager without any image category no longer reads undefined template variables (imagemanager.php)
+  - pda.php no longer stops with a database error on a site without the News module; it then shows the site name and slogan only (pda.php)
+  - a request without a User-Agent header, such as a script or a monitor, gets security tokens without a notice (class/xoopssecurity.php)
+  - the installer checks that license.php is writable before touching it; touch() can fail on Windows (install/page_tablesfill.php)
+  - the image manager links the language stylesheet for folder names of ASCII letters, digits, dots, hyphens and underscores (such as persian.UTF-8), and URL-encodes the folder name (imagemanager.php)
+* library: Smarty 4.6.1 replaces Smarty 3.1.48, which has dynamic-property deprecations on PHP 8.2+ and three open security advisories (class/libraries)
+  - XoopsTpl extends Smarty, as SmartyBC no longer exists; XoopsTpl keeps the Smarty 2 style method names SmartyBC offered, including trigger_error()
+  - the count, strstr, trim and file_exists modifiers are registered; other PHP functions used as modifiers in module templates raise a Smarty deprecation notice and should be registered by the module
+  - {php} tags no longer exist: the image manager templates get the language stylesheet from imagemanager.php (system_imagemanager*.tpl/.html); a copy with the old {php} block in a custom template set is rewritten when it is compiled, so it keeps working without a template update
+  - templates compiled by Smarty 3 are compiled again automatically; no template update is needed
+  - fixed three theme templates that no Smarty version could compile (xbootstrap newbb_viewtopic.tpl and news_item.tpl, xswatch4 extcal_view_calendar-week.tpl)
+* library: xoops/base-requires25 1.1.7: symfony/yaml 5.4.57, kint 6.1.1, symfony polyfills 1.43/1.44, and xoops/regdom 2.0.1, which xoops_getBaseDomain() now uses; geekwright/regdom 1.0.9 stays for modules that use it, ircmaxell/password-compat is removed (PHP has the password functions since 5.5)
+* library: firebase/php-jwt 6.10.0 and geekwright/regdom 1.0.9, the last releases for PHP 7.4, are patched for explicit nullable parameters (class/libraries/patches/*.php.patch, applied by class/libraries/build)
+* library: class/libraries/build stops when a patch does not apply (an already applied patch is skipped) and removes the packages' .github folders
+* tests: tests/smoke installs a site through the installer, signs in, visits the guest and admin pages with debug mode on, compiles every shipped template, and fails on any PHP notice; tests/smoke/run-all.sh runs it on each PHP version; XOOPS25_SMOKE_UPGRADE_FROM tests an in-place upgrade
+* tooling: Scrutinizer analyzes with PHP 7.4, the minimum for 2.5.11, and skips the bundled libraries, tests and docs (.scrutinizer.yml)
+
+===================================
 2.5.11.4 Security        2026/12/04
 ===================================
 

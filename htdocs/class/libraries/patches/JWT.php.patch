@@ -1,0 +1,10 @@
+99c99
+<         stdClass &$headers = null
+---
+>         ?stdClass &$headers = null
+203,204c203,204
+<         string $keyId = null,
+<         array $head = null
+---
+>         ?string $keyId = null,
+>         ?array $head = null

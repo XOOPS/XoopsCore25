@@ -1163,7 +1163,9 @@ class Protector
         } else {
             $result = json_decode(curl_exec($ch), true);
         }
-        curl_close($ch);
+        if (PHP_VERSION_ID < 80000) { // a no-op from PHP 8.0, deprecated in 8.5
+            curl_close($ch);
+        }
 
         return $result;
     }

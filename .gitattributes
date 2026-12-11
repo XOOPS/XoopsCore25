@@ -1,6 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
+# Shell scripts keep LF on every platform: bash stops at a carriage return
+*.sh text eol=lf
+
 .gitattributes export-ignore
 .gitignore export-ignore
 .scrutinizer.yml export-ignore

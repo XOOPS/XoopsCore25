@@ -114,7 +114,8 @@ if (!empty($_POST['action'])) {
         }
         $buf    = array();
         $ids    = array();
-        while (false !== (list($lid, $ip, $type) = $db->fetchRow($result))) {
+        while (false !== ($fetched = $db->fetchRow($result))) {
+            list($lid, $ip, $type) = $fetched;
             if (isset($buf[$ip . $type])) {
                 $ids[] = $lid;
             } else {
@@ -259,7 +260,8 @@ echo "
 
 // body of log listing
 $oddeven = 'odd';
-while (false !== (list($lid, $uid, $ip, $agent, $type, $description, $timestamp, $uname) = $db->fetchRow($result))) {
+while (false !== ($fetched = $db->fetchRow($result))) {
+    list($lid, $uid, $ip, $agent, $type, $description, $timestamp, $uname) = $fetched;
     $oddeven = ($oddeven === 'odd' ? 'even' : 'odd');
     $style = '';
 
