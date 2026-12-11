@@ -6,7 +6,7 @@ XOOPS 2.5.x Changelog (Language changes: see: /docs/lang_diff.txt)
 
 * security: tighten moving private messages to the Saved folder (modules/pm/viewpmsg.php)
   - a message is moved from the inbox only for its recipient, and from the outbox only for its sender; before, any signed-in user could move other users' messages by posting their numbers
-  - a message number that does not exist is skipped when deleting, saving or unsaving messages, and a malformed bulk-delete confirmation deletes nothing, instead of stopping the page with an error on PHP 8
+  - a message number that does not exist is skipped when deleting, saving or unsaving messages, and a bulk-delete confirmation that cannot be decoded deletes nothing, instead of stopping the page with an error on PHP 8
   - the same check XOOPS 2.7 has had since 2.7.1
 * security: the page that shows a private message is never page-cached (modules/pm/readpmsg.php)
   - the page cache is shared by all members of the same groups, so with a cache time set for the Private Messaging module, a member opening readpmsg.php?start=N could be shown the message another member of the same groups had opened at that address
